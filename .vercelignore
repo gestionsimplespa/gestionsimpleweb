@@ -1,0 +1,5 @@
+# Nunca subir credenciales locales: en Vercel las variables se configuran en el proyecto.
+.env*
+!.env.example
+node_modules
+.next

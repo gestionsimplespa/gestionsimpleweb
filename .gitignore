@@ -43,3 +43,5 @@ next-env.d.ts
 # GESIMPLE
 !.env.example
 /public/pdf.worker.min.mjs
+.vercel
+.env*
