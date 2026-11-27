@@ -1,0 +1,136 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Loader2, LogIn, Mail } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Monogram, Watermark } from "@/components/brand/logo";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+
+function safeNext(v: string | null): string {
+  return v && v.startsWith("/") && !v.startsWith("//") ? v : "/dashboard";
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(params.get("error") ? "El enlace no es válido o expiró." : null);
+  const [mode, setMode] = useState<"login" | "recover">("login");
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Ingrese un correo electrónico válido.");
+    setBusy(true);
+    try {
+      const sb = getSupabaseBrowserClient();
+      if (mode === "login") {
+        if (!password) return setError("Ingrese su contraseña.");
+        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+        if (error) {
+          setError(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
+          return;
+        }
+        router.replace(safeNext(params.get("next")));
+        router.refresh();
+      } else {
+        const { error } = await sb.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: `${window.location.origin}/auth/callback?next=/cuenta%23seguridad`,
+        });
+        if (error) return setError(error.message);
+        toast.success("Si el correo está registrado, recibirá un enlace para restablecer su contraseña.");
+        setMode("login");
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="relative flex min-h-dvh">
+      <aside className="gs-sidebar hidden w-[42%] max-w-xl flex-col items-center justify-center px-10 text-sidebar-foreground lg:flex">
+        <Monogram className="size-40 text-[#f4ece4]" />
+        <p className="mt-2 font-serif text-5xl font-semibold tracking-[0.18em]">GESIMPLE</p>
+        <div className="mt-4 flex w-56 items-center gap-2 text-sidebar-muted" aria-hidden>
+          <span className="h-px flex-1 bg-current opacity-70" />
+          <span className="size-2 rotate-45 bg-current" />
+          <span className="h-px flex-1 bg-current opacity-70" />
+        </div>
+        <p className="mt-4 text-lg text-sidebar-muted italic">Gestión eficiente. Soluciones confiables.</p>
+      </aside>
+
+      <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10">
+        <Watermark className="lg:left-[min(42%,36rem)]" />
+        <div className="gs-card relative z-10 w-full max-w-md p-6 sm:p-8">
+          <div className="mb-6 flex flex-col items-center text-center lg:hidden">
+            <span className="gs-sidebar flex size-20 items-center justify-center rounded-2xl">
+              <Monogram className="size-14 text-[#f4ece4]" />
+            </span>
+            <p className="mt-3 font-serif text-3xl font-semibold tracking-[0.16em] text-heading">GESIMPLE</p>
+          </div>
+          <h1 className="font-serif text-[34px] leading-tight font-semibold text-heading">
+            {mode === "login" ? "Iniciar sesión" : "Recuperar contraseña"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {mode === "login" ? "Acceso exclusivo para usuarios autorizados." : "Le enviaremos un enlace a su correo."}
+          </p>
+
+          {!isSupabaseConfigured ? (
+            <div className="mt-6 space-y-4 text-sm">
+              <p className="rounded-lg bg-banner px-4 py-3">
+                La autenticación todavía no está configurada (faltan las variables de Supabase). La aplicación funciona en modo
+                local, sin respaldo en servidor.
+              </p>
+              <Button render={<Link href="/dashboard" />} nativeButton={false} size="lg" className="w-full">
+                Continuar en modo local
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={submit} noValidate className="mt-6 grid gap-4">
+              <div className="grid gap-1.5">
+                <Label htmlFor="email">Correo electrónico</Label>
+                <input id="email" type="email" autoComplete="email" className="gs-field h-11" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              {mode === "login" && (
+                <div className="grid gap-1.5">
+                  <Label htmlFor="password">Contraseña</Label>
+                  <input
+                    id="password"
+                    type="password"
+                    autoComplete="current-password"
+                    className="gs-field h-11"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                </div>
+              )}
+              {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+              <Button type="submit" size="lg" disabled={busy} className="w-full">
+                {busy ? <Loader2 className="animate-spin" /> : mode === "login" ? <LogIn /> : <Mail />}
+                {mode === "login" ? "Ingresar" : "Enviar enlace"}
+              </Button>
+              <button
+                type="button"
+                className="text-sm font-medium text-primary hover:underline"
+                onClick={() => {
+                  setMode(mode === "login" ? "recover" : "login");
+                  setError(null);
+                }}
+              >
+                {mode === "login" ? "¿Olvidó su contraseña?" : "Volver a iniciar sesión"}
+              </button>
+              <p className="text-center text-xs text-muted-foreground">Las cuentas son creadas por el administrador del sistema.</p>
+            </form>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * GESIMPLE · Paleta extraída de la imagen de referencia
+ *  Barra lateral café ........ #7B5D49 (degradado #826450 → #6E5241)
+ *  Texto barra lateral ....... #F4ECE4   (secundario #E3D3C5)
+ *  Ítem activo del menú ...... #EDE1D5 con texto #3B2A1F
+ *  Fondo principal ........... #F1EFEC
+ *  Encabezado ................ #F7F5F2   (borde #E3DED8)
+ *  Tarjetas .................. #FBFAF8   (borde #DDD5CC)
+ *  Botón principal ........... #7A5743   (hover #694A38)
+ *  Beige suave (avisos/píldoras) #EBDDCF
+ *  Títulos (serif) ........... #4B382B
+ *  Texto ..................... #2E241E   (secundario #6F6259)
+ *  Marca de agua / curvas .... #BBA590 / #CDB9A6
+ */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jost);
+  --font-heading: var(--font-cormorant);
+  --font-serif: var(--font-cormorant);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted: var(--sidebar-muted);
+  --color-sidebar: var(--sidebar);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-header: var(--header);
+  --color-heading: var(--heading);
+  --color-banner: var(--banner);
+  --color-watermark: var(--watermark);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: #f1efec;
+  --foreground: #2e241e;
+  --card: #fbfaf8;
+  --card-foreground: #2e241e;
+  --popover: #fdfcfa;
+  --popover-foreground: #2e241e;
+  --primary: #7a5743;
+  --primary-hover: #694a38;
+  --primary-foreground: #ffffff;
+  --secondary: #ebddcf;
+  --secondary-foreground: #3b2a1f;
+  --muted: #efe9e3;
+  --muted-foreground: #6f6259;
+  --accent: #ede1d5;
+  --accent-foreground: #3b2a1f;
+  --destructive: #a3392b;
+  --success: #4f7a4a;
+  --warning: #9a6a1c;
+  --border: #ddd5cc;
+  --input: #d6cec5;
+  --ring: #a3826b;
+  --radius: 0.75rem;
+  --header: #f7f5f2;
+  --heading: #4b382b;
+  --banner: #ebddcf;
+  --watermark: #bba590;
+  --sidebar: #7b5d49;
+  --sidebar-from: #826450;
+  --sidebar-to: #6e5241;
+  --sidebar-foreground: #f4ece4;
+  --sidebar-muted: #e3d3c5;
+  --sidebar-primary: #ede1d5;
+  --sidebar-primary-foreground: #3b2a1f;
+  --sidebar-accent: rgb(244 236 228 / 0.12);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(244 236 228 / 0.22);
+  --sidebar-ring: #ede1d5;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  /* Cormorant usa números de estilo antiguo (el 1 parece una I y el 0 una o): se fuerzan números modernos. */
+  .font-serif {
+    font-variant-numeric: lining-nums;
+  }
+  ::selection {
+    background: #d9c4b0;
+    color: #2e241e;
+  }
+}
+
+@layer components {
+  .gs-sidebar {
+    background: linear-gradient(180deg, var(--sidebar-from) 0%, var(--sidebar) 45%, var(--sidebar-to) 100%);
+  }
+  .gs-card {
+    @apply rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgb(75_56_43/0.04),0_6px_20px_-12px_rgb(75_56_43/0.18)];
+  }
+  .gs-field {
+    @apply h-10 w-full rounded-lg border border-input bg-white/80 px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:opacity-60;
+  }
+  .gs-table th {
+    @apply whitespace-nowrap border-b border-border bg-[#f4efe9] px-4 py-3 text-left text-xs font-semibold tracking-wide text-[#5b4637] uppercase;
+  }
+  .gs-table td {
+    @apply border-b border-border/70 px-4 py-3 align-middle text-sm;
+  }
+  .gs-table tbody tr {
+    @apply transition-colors hover:bg-[#f6f1ec];
+  }
+}
