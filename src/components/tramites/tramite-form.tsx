@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/components/common";
 import { formatRut, normalizeRut, validateRut } from "@/lib/rut";
+import { COMUNAS_RM, isComunaRM } from "@/lib/tramites/comunas";
 import { CHANNEL_LABELS } from "@/lib/tramites/estados";
 import type { Channel, DocOrigin, Tramite, TramiteInput } from "@/lib/tramites/types";
 import { cn } from "@/lib/utils";
@@ -111,12 +112,15 @@ export function TramiteFormDialog({ open, onOpenChange, editing, onSaved }: {
   const [f, setF] = useState<Form>(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
+  // "Otra comuna": fuera de la Región Metropolitana, se escribe a mano.
+  const [otherComuna, setOtherComuna] = useState(false);
   const isEdit = !!editing;
   const originLocked = !!editing && editing.status >= 3;
 
   useEffect(() => {
     if (!open) return;
     setF(editing ? fromTramite(editing) : EMPTY);
+    setOtherComuna(!!editing?.comuna && !isComunaRM(editing.comuna));
     setErrors({});
   }, [open, editing]);
 
@@ -144,7 +148,7 @@ export function TramiteFormDialog({ open, onOpenChange, editing, onSaved }: {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
+    <Dialog disablePointerDismissal open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="max-h-[94dvh] overflow-y-auto bg-card p-5 sm:max-w-2xl sm:p-6">
         <form onSubmit={submit} noValidate className="grid gap-5">
           <DialogHeader>
@@ -202,7 +206,35 @@ export function TramiteFormDialog({ open, onOpenChange, editing, onSaved }: {
               <input id="tr-email" className="gs-field" type="email" value={f.client_email} maxLength={200} onChange={(e) => set("client_email", e.target.value)} />
             </Field>
             <Field id="tr-comuna" label="Comuna de retiro">
-              <input id="tr-comuna" className="gs-field" value={f.comuna} maxLength={80} placeholder="Lo Barnechea" onChange={(e) => set("comuna", e.target.value)} />
+              <select
+                id="tr-comuna"
+                className="gs-field"
+                value={otherComuna ? "__otra__" : f.comuna}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setOtherComuna(v === "__otra__");
+                  set("comuna", v === "__otra__" ? "" : v);
+                }}
+              >
+                <option value="">Seleccione una comuna</option>
+                {COMUNAS_RM.map((p) => (
+                  <optgroup key={p.provincia} label={`Provincia de ${p.provincia}`}>
+                    {p.comunas.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </optgroup>
+                ))}
+                <option value="__otra__">Otra comuna (fuera de la RM)…</option>
+              </select>
+              {otherComuna && (
+                <input
+                  className="gs-field mt-1.5"
+                  value={f.comuna}
+                  maxLength={80}
+                  placeholder="Escriba la comuna"
+                  aria-label="Otra comuna"
+                  autoFocus
+                  onChange={(e) => set("comuna", e.target.value)}
+                />
+              )}
             </Field>
             <Field id="tr-address" label="Domicilio de retiro">
               <input id="tr-address" className="gs-field" value={f.pickup_address} maxLength={250} onChange={(e) => set("pickup_address", e.target.value)} />

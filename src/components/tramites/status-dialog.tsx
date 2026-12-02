@@ -85,7 +85,7 @@ export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }
   const isHold = to === 18;
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
+    <Dialog disablePointerDismissal open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="max-h-[94dvh] overflow-y-auto bg-card p-5 sm:max-w-xl sm:p-6">
         <DialogHeader>
           <DialogTitle className="font-serif text-[28px] font-semibold text-heading">Cambiar estado</DialogTitle>

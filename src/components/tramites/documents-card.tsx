@@ -63,7 +63,7 @@ function UploadDialog({ open, onOpenChange, tramite, onSaved }: {
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
+    <Dialog disablePointerDismissal open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
       <DialogContent className="bg-card p-5 sm:max-w-lg sm:p-6">
         <form onSubmit={submit} noValidate className="grid gap-4">
           <DialogHeader>
