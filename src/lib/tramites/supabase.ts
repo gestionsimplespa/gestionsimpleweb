@@ -4,6 +4,7 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanRut, looksLikeRut } from "@/lib/rut";
+import { groupMeetings } from "./meetings";
 import type {
   EmailResult, NewTramiteDocument, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent, TramiteInput,
   TramiteQuery, TramitesRepository, TramiteSigner,
@@ -170,6 +171,36 @@ export class SupabaseTramites implements TramitesRepository {
     if (count === 0) throw new Error("Solo un administrador puede eliminar documentos del trámite.");
     const rm = await this.sb.storage.from(BUCKET_TRAMITES).remove([doc.file_path]);
     if (rm.error) console.warn("Archivo no eliminado de Storage:", rm.error.message);
+  }
+
+  async listMeetings(fromIso: string) {
+    const { data, error } = await this.sb
+      .from("tramite_signers")
+      .select("tramite_id, full_name, meeting_at, meeting_platform, meeting_link, tramites(code, client_name)")
+      .not("meeting_at", "is", null)
+      .gte("meeting_at", fromIso)
+      .order("meeting_at", { ascending: true })
+      .limit(2000);
+    if (error) fail("No fue posible cargar las citas", error);
+    type R = {
+      tramite_id: string; full_name: string; meeting_at: string; meeting_platform: string; meeting_link: string;
+      tramites: { code: string; client_name: string } | { code: string; client_name: string }[] | null;
+    };
+    return groupMeetings(
+      ((data ?? []) as unknown as R[]).map((r) => {
+        const t = Array.isArray(r.tramites) ? r.tramites[0] : r.tramites;
+        return {
+          tramite_id: r.tramite_id, code: t?.code ?? "", client_name: t?.client_name ?? "", meeting_at: r.meeting_at,
+          platform: r.meeting_platform, link: r.meeting_link, full_name: r.full_name,
+        };
+      }),
+    );
+  }
+
+  async findByCode(code: string) {
+    const { data, error } = await this.sb.from("tramites").select(TRAMITE_COLS).eq("code", code.trim().toUpperCase()).maybeSingle();
+    if (error) fail("No fue posible buscar el trámite", error);
+    return (data as unknown as Tramite) ?? null;
   }
 
   async listEvents(tramiteId: string) {

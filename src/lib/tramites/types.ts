@@ -124,6 +124,17 @@ export type NewTramiteDocument = {
 
 export type EmailResult = { sent: boolean; simulated?: boolean; error?: string };
 
+/** Cita (hora de videollamada) agendada en un trámite; agrupa a los firmantes citados a la misma hora. */
+export type Meeting = {
+  tramite_id: string;
+  code: string;
+  client_name: string;
+  meeting_at: string;
+  platform: string;
+  link: string;
+  signers: string[];
+};
+
 export interface TramitesRepository {
   readonly mode: "supabase" | "local";
   list(q: TramiteQuery): Promise<{ items: Tramite[]; total: number }>;
@@ -144,6 +155,10 @@ export interface TramitesRepository {
   deleteDocument(doc: TramiteDocument): Promise<void>;
 
   listEvents(tramiteId: string): Promise<TramiteEvent[]>;
+  /** Citas agendadas desde la fecha indicada (ISO), ordenadas por hora. */
+  listMeetings(fromIso: string): Promise<Meeting[]>;
+  /** Busca un trámite por su código GS exacto. */
+  findByCode(code: string): Promise<Tramite | null>;
   /** Envía al cliente un correo con el estado actual del trámite. */
   notifyClient(t: Tramite, message: string): Promise<EmailResult>;
 }

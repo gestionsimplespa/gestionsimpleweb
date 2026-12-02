@@ -3,17 +3,19 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Activity, ArrowRight, FileSpreadsheet, FileText, FolderArchive, PenLine, Upload, Users, type LucideIcon,
+  Activity, ArrowRight, FileSpreadsheet, FileText, Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { EmptyState, LoadingRow, Pill, errorMessage } from "@/components/common";
 import { useApp } from "@/components/providers/app-provider";
 import { describeActivity } from "@/lib/activity";
-import { formatBytes } from "@/lib/files";
 import { formatDateTime, formatNumber } from "@/lib/format";
 import { formatRut } from "@/lib/rut";
 import type { ActivityItem, DashboardStats, Finiquito, SignatureImport } from "@/lib/data/types";
+import { CitasCard } from "./citas-card";
+import { PaymentsCard } from "./payments-card";
+import { RemindersCard } from "./reminders-card";
 
 type DashboardData = {
   stats: DashboardStats;
@@ -21,23 +23,6 @@ type DashboardData = {
   imports: SignatureImport[];
   activity: ActivityItem[];
 };
-
-function StatCard({ icon: Icon, label, value, hint }: { icon: LucideIcon; label: string; value: number | null; hint: string }) {
-  return (
-    <div className="gs-card flex items-start gap-4 p-5">
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
-        <Icon className="size-6" strokeWidth={1.6} />
-      </span>
-      <div className="min-w-0">
-        <p className="text-sm leading-snug text-muted-foreground">{label}</p>
-        <p className="mt-1 font-serif text-[40px] leading-none font-semibold text-heading lining-nums tabular-nums">
-          {value === null ? "—" : formatNumber(value)}
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">{hint}</p>
-      </div>
-    </div>
-  );
-}
 
 function Panel({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
@@ -79,28 +64,10 @@ export function DashboardView() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="font-serif text-[30px] leading-tight font-semibold text-heading sm:text-[34px]">Resumen general</h2>
-        <p className="text-[15px] text-muted-foreground">
-          Indicadores calculados con la información almacenada en el sistema.
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard icon={FileText} label="Finiquitos registrados" value={s?.finiquitos ?? null} hint="Total de registros en el sistema" />
-        <StatCard icon={Users} label="Trabajadores registrados" value={s?.workers ?? null} hint="RUT distintos con finiquito" />
-        <StatCard
-          icon={FolderArchive}
-          label="Documentos escaneados almacenados"
-          value={s?.documents ?? null}
-          hint={s ? `${formatBytes(s.storageBytes)} en almacenamiento privado` : "Archivos PDF e imágenes"}
-        />
-        <StatCard
-          icon={PenLine}
-          label="Registros de firma importados"
-          value={s?.signatureRows ?? null}
-          hint={s ? `En ${formatNumber(s.imports)} ${s.imports === 1 ? "importación" : "importaciones"} de Excel` : "Filas importadas desde Excel"}
-        />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+        <RemindersCard />
+        <PaymentsCard />
+        <CitasCard />
       </div>
 
       {failed && !data && (

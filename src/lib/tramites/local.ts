@@ -5,6 +5,7 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { cleanRut, looksLikeRut } from "@/lib/rut";
 import type { AppUser } from "@/lib/data/types";
+import { groupMeetings } from "./meetings";
 import { estado, signersLocked, statusLabel, validateTransition } from "./estados";
 import type {
   EmailResult, NewTramiteDocument, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent, TramiteInput,
@@ -251,6 +252,25 @@ export class LocalTramites implements TramitesRepository {
       tramite_id: doc.tramite_id, kind: "documento", from_status: null, to_status: null,
       note: `Documento eliminado (${doc.category}): ${doc.file_name}`,
     });
+  }
+
+  async listMeetings(fromIso: string) {
+    const d = await db();
+    const [signers, tramites] = await Promise.all([d.getAll("signers"), d.getAll("tramites")]);
+    const byId = new Map(tramites.map((t) => [t.id, t]));
+    return groupMeetings(
+      signers
+        .filter((s) => s.meeting_at && s.meeting_at >= fromIso)
+        .map((s) => ({
+          tramite_id: s.tramite_id, code: byId.get(s.tramite_id)?.code ?? "", client_name: byId.get(s.tramite_id)?.client_name ?? "",
+          meeting_at: s.meeting_at!, platform: s.meeting_platform, link: s.meeting_link, full_name: s.full_name,
+        })),
+    );
+  }
+
+  async findByCode(code: string) {
+    const c = code.trim().toUpperCase();
+    return (await (await db()).getAll("tramites")).find((t) => t.code === c) ?? null;
   }
 
   async listEvents(tramiteId: string) {
