@@ -1,5 +1,5 @@
 import {
-  CloudDownload, CloudOff, Download, Eye, FilePlus2, FileSpreadsheet, Pencil, RefreshCw, Trash2, type LucideIcon,
+  ArrowRightLeft, ClipboardList, CloudDownload, CloudOff, Download, Eye, FilePlus2, FileSpreadsheet, Pencil, RefreshCw, Trash2, type LucideIcon,
 } from "lucide-react";
 import type { ActivityItem } from "@/lib/data/types";
 
@@ -13,6 +13,8 @@ const ACTIONS: Record<string, { label: string; icon: LucideIcon }> = {
   desconectar: { label: "Archivo de Drive desconectado", icon: CloudOff },
   visualizar: { label: "Documento visualizado", icon: Eye },
   descargar: { label: "Documento descargado", icon: Download },
+  tramite_creado: { label: "Solicitud de trámite recibida", icon: ClipboardList },
+  tramite_estado: { label: "Estado de trámite actualizado", icon: ArrowRightLeft },
 };
 
 export function describeActivity(a: ActivityItem): { label: string; icon: LucideIcon } {

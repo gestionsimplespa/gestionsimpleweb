@@ -2,6 +2,8 @@
 
 Aplicación web de gestión documental y administrativa. Módulos iniciales:
 
+- **Trámites notariales** (Manual de Protocolos v1.2): ficha de ingreso, código único GS-AÑO-NNNN, los 18 estados con sus
+  reglas, firmantes con control de firma y huella, documentos, historial inalterable y aviso por correo al cliente.
 - **Dashboard**: indicadores calculados con los datos almacenados (finiquitos, trabajadores, documentos, registros de firma) y actividad reciente.
 - **Finiquitos**: registro manual (nombre, RUT validado, archivo escaneado PDF/JPG/PNG), almacenamiento privado, visor integrado (PDF con páginas y zoom; imágenes con zoom), descarga, edición, eliminación con confirmación, búsqueda por nombre y RUT, filtro por fecha, orden y paginación.
 - **Registro de firmas**: importación de Excel (.xlsx/.xls) con cualquier estructura de columnas, selección de hoja, detección de encabezados, vista previa con filas vacías y errores de lectura, confirmación explícita, tabla dinámica (búsqueda, filtro por columna, orden, paginación, desplazamiento horizontal), historial y respaldo del archivo original.
@@ -52,6 +54,36 @@ pantalla. Sirve para revisar la aplicación, **no para uso real**.
    **Nunca** use la `service_role` key en esta aplicación.
 
 7. Reinicie `npm run dev` (o vuelva a compilar). Desde ese momento se exige inicio de sesión.
+
+## Trámites notariales
+
+Aplica la migración `supabase/migrations/20261202000000_tramites.sql` (SQL Editor). Solo agrega tablas y funciones nuevas;
+no modifica las existentes.
+
+- **Código GS-AÑO-NNNN**: lo genera la base de datos al registrar la solicitud. El correlativo se reinicia cada año
+  (horario de Chile) y nunca se reutiliza: los trámites no se eliminan, se anulan con el estado 18.
+- **Estados**: solo cambian mediante `change_tramite_status`, que valida las reglas de la Sección IV del manual:
+  - antecedentes completos antes de pasar a redacción o a la consulta notarial;
+  - con documento propio, del estado 2 al 5 (sin 3 y 4);
+  - los firmantes registrados y con videollamada coordinada antes del 8;
+  - todos con firma y huella antes del 9 y del 10;
+  - el estado 18 exige motivo, y si es "observado" también el estado de regreso;
+  - un trámite rechazado, anulado o cerrado (17) no se reactiva.
+- **Historial** (`tramite_events`): fecha, hora, usuario y observación de cada cambio; nadie puede modificarlo.
+- **Documentos**: bucket privado `tramites` (PDF, JPG, PNG, Word .docx; máx. 20 MB). Solo un administrador puede eliminarlos.
+
+### Aviso por correo al cliente
+
+Se envía con [Resend](https://resend.com) desde el servidor (`/api/tramites/notificar`). En Vercel → Settings →
+Environment Variables agregue:
+
+```
+RESEND_API_KEY=re_...                         # clave de Resend (secreta, solo servidor)
+EMAIL_FROM=GESIMPLE <avisos@su-dominio.cl>    # remitente de un dominio verificado en Resend
+EMAIL_REPLY_TO=contacto@su-dominio.cl         # opcional: donde llegan las respuestas del cliente
+```
+
+Sin estas variables los estados se cambian igual. El historial deja registrado que el correo no se envió.
 
 ## Registro de firmas sincronizado con Google Drive
 
