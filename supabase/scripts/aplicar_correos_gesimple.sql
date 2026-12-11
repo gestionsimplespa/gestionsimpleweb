@@ -48,6 +48,7 @@ begin
    where p.id = u.id
      and u.id is distinct from v_new
      and u.id is distinct from v_old
+     and u.banned_until is null
      and public.gesimple_login_email(p.full_name) is not null
      and u.email is distinct from public.gesimple_login_email(p.full_name);
 end $$;
