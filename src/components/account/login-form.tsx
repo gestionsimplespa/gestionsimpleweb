@@ -11,6 +11,14 @@ import { Monogram, Watermark } from "@/components/brand/logo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
+const DOMAIN = "gesimple.cl";
+
+/** Acepta "jperez" o "jperez@gesimple.cl" y devuelve siempre el correo completo. */
+function normalizeLogin(v: string): string {
+  const t = v.trim().toLowerCase();
+  return t && !t.includes("@") ? `${t}@${DOMAIN}` : t;
+}
+
 function safeNext(v: string | null): string {
   return v && v.startsWith("/") && !v.startsWith("//") ? v : "/dashboard";
 }
@@ -27,13 +35,14 @@ export function LoginForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("Ingrese un correo electrónico válido.");
+    const login = normalizeLogin(email);
+    if (!/^\S+@\S+\.\S+$/.test(login)) return setError("Ingrese su correo (por ejemplo, jperez@gesimple.cl).");
     setBusy(true);
     try {
       const sb = getSupabaseBrowserClient();
       if (mode === "login") {
         if (!password) return setError("Ingrese su contraseña.");
-        const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+        const { error } = await sb.auth.signInWithPassword({ email: login, password });
         if (error) {
           setError(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
           return;
@@ -41,7 +50,7 @@ export function LoginForm() {
         router.replace(safeNext(params.get("next")));
         router.refresh();
       } else {
-        const { error } = await sb.auth.resetPasswordForEmail(email.trim(), {
+        const { error } = await sb.auth.resetPasswordForEmail(login, {
           redirectTo: `${window.location.origin}/auth/callback?next=/cuenta%23seguridad`,
         });
         if (error) return setError(error.message);
@@ -96,7 +105,21 @@ export function LoginForm() {
             <form onSubmit={submit} noValidate className="mt-6 grid gap-4">
               <div className="grid gap-1.5">
                 <Label htmlFor="email">Correo electrónico</Label>
-                <input id="email" type="email" autoComplete="email" className="gs-field h-11" value={email} onChange={(e) => setEmail(e.target.value)} />
+                <input
+                  id="email"
+                  type="text"
+                  inputMode="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  placeholder="jperez@gesimple.cl"
+                  className="gs-field h-11"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Inicial del primer nombre + apellido paterno. Puede escribir solo «jperez».
+                </p>
               </div>
               {mode === "login" && (
                 <div className="grid gap-1.5">
