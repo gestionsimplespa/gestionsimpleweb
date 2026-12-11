@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2, LogIn, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Monogram, Watermark } from "@/components/brand/logo";
+import { Watermark } from "@/components/brand/logo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -64,25 +65,33 @@ export function LoginForm() {
 
   return (
     <div className="relative flex min-h-dvh">
-      <aside className="gs-sidebar hidden w-[42%] max-w-xl flex-col items-center justify-center px-10 text-sidebar-foreground lg:flex">
-        <Monogram className="size-40 text-[#f4ece4]" />
-        <p className="mt-2 font-serif text-5xl font-semibold tracking-[0.18em]">GESIMPLE</p>
-        <div className="mt-4 flex w-56 items-center gap-2 text-sidebar-muted" aria-hidden>
-          <span className="h-px flex-1 bg-current opacity-70" />
-          <span className="size-2 rotate-45 bg-current" />
-          <span className="h-px flex-1 bg-current opacity-70" />
-        </div>
-        <p className="mt-4 text-lg text-sidebar-muted italic">Gestión eficiente. Soluciones confiables.</p>
+      <aside className="relative hidden w-[42%] max-w-xl items-center justify-center overflow-hidden border-r border-[#e7ddd1] bg-[#f8f6f2] px-10 lg:flex">
+        <Image src="/brand/huella-tl.svg" alt="" aria-hidden width={200} height={200} unoptimized className="pointer-events-none absolute top-0 left-0 w-[34%] max-w-[220px] opacity-90" />
+        <Image src="/brand/huella-br.svg" alt="" aria-hidden width={242} height={213} unoptimized className="pointer-events-none absolute right-0 bottom-0 w-[40%] max-w-[260px] opacity-90" />
+        <Image
+          src="/brand/gesimple-logo.svg"
+          alt="GESIMPLE · Gestionamos. Simplificamos."
+          width={362}
+          height={284}
+          priority
+          unoptimized
+          className="relative w-full max-w-[400px]"
+        />
       </aside>
 
       <main className="relative flex flex-1 items-center justify-center overflow-hidden px-4 py-10">
         <Watermark className="lg:left-[min(42%,36rem)]" />
         <div className="gs-card relative z-10 w-full max-w-md p-6 sm:p-8">
-          <div className="mb-6 flex flex-col items-center text-center lg:hidden">
-            <span className="gs-sidebar flex size-20 items-center justify-center rounded-2xl">
-              <Monogram className="size-14 text-[#f4ece4]" />
-            </span>
-            <p className="mt-3 font-serif text-3xl font-semibold tracking-[0.16em] text-heading">GESIMPLE</p>
+          <div className="mb-6 flex justify-center lg:hidden">
+            <Image
+              src="/brand/gesimple-logo.svg"
+              alt="GESIMPLE · Gestionamos. Simplificamos."
+              width={362}
+              height={284}
+              priority
+              unoptimized
+              className="w-48"
+            />
           </div>
           <h1 className="font-serif text-[34px] leading-tight font-semibold text-heading">
             {mode === "login" ? "Iniciar sesión" : "Recuperar contraseña"}
