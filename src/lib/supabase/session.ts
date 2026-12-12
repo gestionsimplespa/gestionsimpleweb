@@ -2,8 +2,18 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 
-// "/servicios" es la página pública de servicios (la que abre el código QR).
-const PUBLIC_PATHS = ["/login", "/auth", "/servicios", "/servicios.html"];
+// Páginas públicas: servicios (destino del código QR), política de privacidad y términos.
+const PUBLIC_PATHS = [
+  "/login",
+  "/auth",
+  "/servicios",
+  "/servicios.html",
+  "/privacidad",
+  "/privacidad.html",
+  "/terminos",
+  "/terminos.html",
+  "/legal.css",
+];
 
 /**
  * Refresca la sesión de Supabase (cookies) en cada petición y protege las rutas privadas.

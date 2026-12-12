@@ -29,6 +29,9 @@ export function buildStatusEmail(
     "",
     "GESIMPLE",
     "Gestionamos. Simplificamos.",
+    "",
+    "Política de privacidad: https://gesimple.cl/privacidad",
+    "Términos y condiciones: https://gesimple.cl/terminos",
   ].join("\n");
 
   const html = `<!doctype html>
@@ -57,6 +60,8 @@ export function buildStatusEmail(
 <tr><td style="padding:14px 28px;border-top:1px solid #ddd5cc;font-size:12px;color:#6f6259">
   GESIMPLE · Gestión, redacción y coordinación de trámites notariales. Este aviso es informativo:
   la autorización de firmas corresponde exclusivamente al notario.
+  <br><a href="https://gesimple.cl/privacidad" style="color:#6f6259">Política de privacidad</a> ·
+  <a href="https://gesimple.cl/terminos" style="color:#6f6259">Términos y condiciones</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
 
