@@ -37,7 +37,7 @@ export function LoginForm() {
     e.preventDefault();
     setError(null);
     const login = normalizeLogin(email);
-    if (!/^\S+@\S+\.\S+$/.test(login)) return setError("Ingrese su correo (por ejemplo, jperez@gesimple.cl).");
+    if (!/^\S+@\S+\.\S+$/.test(login)) return setError("Ingrese su correo electrónico.");
     setBusy(true);
     try {
       const sb = getSupabaseBrowserClient();
@@ -96,9 +96,9 @@ export function LoginForm() {
           <h1 className="font-serif text-[34px] leading-tight font-semibold text-heading">
             {mode === "login" ? "Iniciar sesión" : "Recuperar contraseña"}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {mode === "login" ? "Acceso exclusivo para usuarios autorizados." : "Le enviaremos un enlace a su correo."}
-          </p>
+          {mode === "recover" && (
+            <p className="mt-1 text-sm text-muted-foreground">Le enviaremos un enlace a su correo.</p>
+          )}
 
           {!isSupabaseConfigured ? (
             <div className="mt-6 space-y-4 text-sm">
@@ -121,14 +121,10 @@ export function LoginForm() {
                   autoComplete="username"
                   autoCapitalize="none"
                   spellCheck={false}
-                  placeholder="jperez@gesimple.cl"
                   className="gs-field h-11"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
-                <p className="text-xs text-muted-foreground">
-                  Inicial del primer nombre + apellido paterno. Puede escribir solo «jperez».
-                </p>
               </div>
               {mode === "login" && (
                 <div className="grid gap-1.5">
@@ -158,7 +154,6 @@ export function LoginForm() {
               >
                 {mode === "login" ? "¿Olvidó su contraseña?" : "Volver a iniciar sesión"}
               </button>
-              <p className="text-center text-xs text-muted-foreground">Las cuentas son creadas por el administrador del sistema.</p>
             </form>
           )}
         </div>
