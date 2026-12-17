@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Check, Clock, Info, Zap } from "lucide-react";
-import { INCLUYE, SERVICIOS } from "@/components/sitio/contenido";
+import { DOCUMENTOS, INCLUYE, SERVICIOS } from "@/components/sitio/contenido";
 import { CONTACTO } from "@/components/sitio/contacto";
 import { CtaBand, Fingerprints, Section, SectionTitle, WhatsAppButton } from "@/components/sitio/ui";
 
@@ -29,6 +29,37 @@ export default function ServiciosPage() {
       </section>
 
       <Section className="pt-2 sm:pt-4">
+        <SectionTitle
+          eyebrow="Qué gestionamos"
+          title="Nuestros servicios"
+          intro="Documentos privados que requieren autorización notarial de firma."
+        />
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {DOCUMENTOS.map(({ icon: Icon, title, text }, i) => (
+            <article key={title} className="rounded-2xl border border-[#e3d7c9] bg-white/60 p-6">
+              <div className="flex items-center justify-between">
+                <span className="font-serif text-[32px] leading-none text-[#b39a82]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="flex size-11 items-center justify-center rounded-xl bg-[#ece3d7] text-[#735c4a]">
+                  <Icon className="size-5" />
+                </span>
+              </div>
+              <h2 className="mt-4 text-[18px] font-semibold">{title}</h2>
+              <p className="mt-1.5 text-[15px] leading-relaxed text-[#5c4a3d]">{text}</p>
+            </article>
+          ))}
+          <article className="flex flex-col justify-center rounded-2xl border border-dashed border-[#cdbba7] p-6">
+            <h2 className="text-[18px] font-semibold">¿No ves tu trámite?</h2>
+            <p className="mt-1.5 text-[15px] leading-relaxed text-[#5c4a3d]">
+              Cuéntanos qué necesitas y te orientamos sin compromiso.
+            </p>
+            <WhatsAppButton className="mt-4 self-start" label="Consultar por WhatsApp" />
+          </article>
+        </div>
+      </Section>
+
+      <Section className="pt-0 sm:pt-0">
         <SectionTitle title="¿Cómo te ayudamos?" />
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           {SERVICIOS.map(({ icon: Icon, title, text }) => (
