@@ -20,14 +20,6 @@ const nextConfig: NextConfig = {
       },
     },
   },
-  async rewrites() {
-    // Páginas públicas (HTML estático en public/).
-    return [
-      { source: "/servicios", destination: "/servicios.html" },
-      { source: "/privacidad", destination: "/privacidad.html" },
-      { source: "/terminos", destination: "/terminos.html" },
-    ];
-  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

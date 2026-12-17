@@ -4,7 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Loader2, LogIn, Mail } from "lucide-react";
+import { ArrowLeft, Loader2, LogIn, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -157,6 +157,12 @@ export function LoginForm() {
             </form>
           )}
         </div>
+        <Link
+          href="/"
+          className="absolute top-5 left-5 z-10 inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+        >
+          <ArrowLeft className="size-4" /> Volver al sitio
+        </Link>
       </main>
     </div>
   );

@@ -2,18 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 
-// Páginas públicas: servicios (destino del código QR), política de privacidad y términos.
-const PUBLIC_PATHS = [
-  "/login",
-  "/auth",
-  "/servicios",
-  "/servicios.html",
-  "/privacidad",
-  "/privacidad.html",
-  "/terminos",
-  "/terminos.html",
-  "/legal.css",
-];
+// Sitio público (inicio, servicios —destino del código QR—, cómo funciona, contacto y textos legales)
+// y las rutas de inicio de sesión. Todo lo demás exige sesión.
+const PUBLIC_PATHS = ["/", "/servicios", "/como-funciona", "/contacto", "/privacidad", "/terminos", "/login", "/auth"];
 
 /**
  * Refresca la sesión de Supabase (cookies) en cada petición y protege las rutas privadas.
