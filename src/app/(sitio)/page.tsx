@@ -11,7 +11,6 @@ import {
   MapPin,
   MapPinOff,
   Phone,
-  Video,
   Zap,
 } from "lucide-react";
 import { Monogram } from "@/components/brand/logo";
@@ -32,7 +31,6 @@ const ANCLA = "scroll-mt-16 sm:scroll-mt-[72px]";
 
 const VENTAJAS = [
   { icon: MapPinOff, text: "Sin filas ni traslados" },
-  { icon: Video, text: "Videollamada con el notario" },
   { icon: FileCheck2, text: "Entrega digital" },
 ];
 
@@ -40,7 +38,6 @@ const VENTAJAS = [
 const ETAPAS = [
   { label: "Solicitud recibida", done: true },
   { label: "Documento redactado", done: true },
-  { label: "Videollamada con notario", done: true },
   { label: "Autorización en notaría", current: true },
   { label: "Entrega digital" },
 ];
@@ -85,13 +82,7 @@ export default function InicioPage() {
         <div className="relative mx-auto grid min-h-[calc(100svh-64px)] max-w-6xl items-center gap-14 px-5 py-14 sm:min-h-[calc(100svh-72px)] lg:grid-cols-[1.1fr_1fr] lg:gap-10 lg:py-10">
           {/* Texto */}
           <div className="text-center lg:text-left">
-            <p className="hero-in inline-flex items-center gap-2 rounded-full border border-[#e3d7c9] bg-white/60 px-4 py-1.5 text-[13px] font-medium text-[#735c4a] backdrop-blur">
-              <span className="pulse-dot size-2 rounded-full bg-[#735c4a]" />
-              <span>
-                Trámites notariales<span className="hidden sm:inline"> · {CONTACTO.cobertura}</span>
-              </span>
-            </p>
-            <h1 className="hero-in mt-6 font-serif text-[42px] leading-[1.04] font-semibold text-[#35291f] [animation-delay:120ms] sm:text-[60px] lg:text-[64px]">
+            <h1 className="hero-in font-serif text-[42px] leading-[1.04] font-semibold text-[#35291f] [animation-delay:120ms] sm:text-[60px] lg:text-[64px]">
               ¿No puedes asistir <em className="font-medium text-[#735c4a]">a la notaría</em> a realizar tu trámite?
             </h1>
             <p className="hero-in mt-5 font-serif text-[28px] text-[#735c4a] italic [animation-delay:240ms] sm:text-[34px]">
@@ -119,7 +110,7 @@ export default function InicioPage() {
 
           {/* Composición: arco con el logo + ejemplo de seguimiento */}
           <div className="relative mx-auto w-full max-w-[440px] pb-20 lg:pb-12">
-            <div className="hero-in relative overflow-hidden rounded-t-[220px] rounded-b-[28px] border border-[#e3d7c9] bg-gradient-to-b from-[#efe8de] to-[#f7f4ef] px-10 pt-14 pb-[250px] text-center sm:pb-[240px] shadow-[0_40px_80px_-40px_rgba(53,41,31,0.35)] [animation-delay:200ms]">
+            <div className="hero-in relative overflow-hidden rounded-t-[220px] rounded-b-[28px] border border-[#e3d7c9] bg-gradient-to-b from-[#efe8de] to-[#f7f4ef] px-10 pt-14 pb-[220px] text-center shadow-[0_40px_80px_-40px_rgba(53,41,31,0.35)] [animation-delay:200ms]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/brand/huella-br.svg"
@@ -139,7 +130,7 @@ export default function InicioPage() {
             </div>
 
             {/* Tarjeta de seguimiento (ejemplo ilustrativo) */}
-            <div className="hero-card absolute inset-x-3 bottom-0 [animation-delay:650ms] sm:inset-x-8 lg:right-10 lg:-left-14">
+            <div className="hero-card absolute inset-x-3 bottom-0 [animation-delay:650ms] sm:inset-x-6">
               <div className="float-soft rounded-2xl border border-[#e3d7c9] bg-white/95 p-5 text-left shadow-[0_30px_60px_-28px_rgba(53,41,31,0.55)] backdrop-blur">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -153,7 +144,7 @@ export default function InicioPage() {
                   </span>
                 </div>
                 <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-[#efe8de]">
-                  <div className="bar-in h-full w-[72%] rounded-full bg-gradient-to-r from-[#b39a82] to-[#735c4a] [animation-delay:1s]" />
+                  <div className="bar-in h-full w-[62%] rounded-full bg-gradient-to-r from-[#b39a82] to-[#735c4a] [animation-delay:1s]" />
                 </div>
                 <ol className="mt-4 space-y-2.5">
                   {ETAPAS.map((e, i) => (
@@ -184,7 +175,7 @@ export default function InicioPage() {
             </div>
 
             {/* Aviso flotante */}
-            <div className="hero-in absolute -top-3 -right-2 [animation-delay:1.6s] sm:-right-8">
+            <div className="hero-in absolute inset-x-0 -top-6 flex justify-center [animation-delay:1.6s]">
               <div className="float-soft flex items-center gap-2.5 rounded-2xl border border-[#e3d7c9] bg-white/95 px-3.5 py-2.5 shadow-[0_20px_40px_-20px_rgba(53,41,31,0.5)] [animation-delay:-3s]">
                 <span className="flex size-8 items-center justify-center rounded-full bg-[#35291f] text-[#f4ece4]">
                   <Mail className="size-4" />
