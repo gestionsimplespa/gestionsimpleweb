@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CL" suppressHydrationWarning className={`${jost.variable} ${cormorant.variable} h-full antialiased`}>
+    <html lang="es-CL" className={`${jost.variable} ${cormorant.variable} h-full antialiased`}>
       <body className="min-h-full">
         {children}
         <Toaster theme="light" position="top-right" closeButton richColors />

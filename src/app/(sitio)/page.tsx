@@ -18,7 +18,6 @@ import { Monogram } from "@/components/brand/logo";
 import { CONTACTO, whatsappSobre } from "@/components/sitio/contacto";
 import { DOCUMENTOS, INCLUYE, SERVICIOS } from "@/components/sitio/contenido";
 import { Parallax } from "@/components/sitio/parallax";
-import { IntroEntrega } from "@/components/sitio/intro-entrega";
 import { Reveal } from "@/components/sitio/reveal";
 import { Eyebrow, Fingerprints, SecondaryLink, Section, SectionTitle, WhatsAppButton } from "@/components/sitio/ui";
 import { WhatsAppIcon } from "@/components/sitio/whatsapp-icon";
@@ -74,8 +73,6 @@ const CANALES = [
 export default function InicioPage() {
   return (
     <>
-      <IntroEntrega />
-
       {/* ═════════════ Inicio ═════════════ */}
       <section id="inicio" className={cn("relative overflow-hidden", ANCLA)}>
         {/* Manchas de color suaves que se mueven lentamente */}
