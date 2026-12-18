@@ -18,6 +18,7 @@ import { Monogram } from "@/components/brand/logo";
 import { CONTACTO, whatsappSobre } from "@/components/sitio/contacto";
 import { DOCUMENTOS, INCLUYE, SERVICIOS } from "@/components/sitio/contenido";
 import { Parallax } from "@/components/sitio/parallax";
+import { IntroEntrega } from "@/components/sitio/intro-entrega";
 import { Reveal } from "@/components/sitio/reveal";
 import { Eyebrow, Fingerprints, SecondaryLink, Section, SectionTitle, WhatsAppButton } from "@/components/sitio/ui";
 import { WhatsAppIcon } from "@/components/sitio/whatsapp-icon";
@@ -45,7 +46,7 @@ const ETAPAS = [
   { label: "Entrega digital" },
 ];
 
-const CINTA = [
+const FRECUENTES = [
   "Declaraciones juradas",
   "Poderes simples y especiales",
   "Autorizaciones de viaje",
@@ -73,6 +74,8 @@ const CANALES = [
 export default function InicioPage() {
   return (
     <>
+      <IntroEntrega />
+
       {/* ═════════════ Inicio ═════════════ */}
       <section id="inicio" className={cn("relative overflow-hidden", ANCLA)}>
         {/* Manchas de color suaves que se mueven lentamente */}
@@ -208,22 +211,6 @@ export default function InicioPage() {
         </a>
       </section>
 
-      {/* Cinta de trámites en movimiento */}
-      <div className="marquee-wrap relative overflow-hidden border-y border-[#4a3b30] bg-[#35291f] py-4 text-[#e9dccb]">
-        <div className="marquee flex w-max items-center">
-          {[0, 1].map((copy) => (
-            <div key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
-              {CINTA.map((t) => (
-                <span key={t} className="flex items-center font-serif text-[20px] whitespace-nowrap italic sm:text-[22px]">
-                  <span className="px-6">{t}</span>
-                  <span className="text-[13px] text-[#b39a82]">✦</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
       {/* ═════════════ Servicios ═════════════ */}
       <section id="servicios" className={ANCLA}>
         <Section>
@@ -295,6 +282,28 @@ export default function InicioPage() {
               );
             })}
           </div>
+
+          {/* Trámites frecuentes */}
+          <Reveal className="mt-14 text-center">
+            <p className="font-serif text-[22px] text-[#735c4a] italic sm:text-[24px]">Algunos trámites frecuentes</p>
+          </Reveal>
+          <ul className="mx-auto mt-5 flex max-w-4xl flex-wrap justify-center gap-2.5">
+            {FRECUENTES.map((t, i) => (
+              <Reveal as="li" key={t} variant="scale" delay={i * 60}>
+                <a
+                  href={whatsappSobre(t)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group inline-flex items-center gap-2 rounded-full border border-[#e3d7c9] bg-white/70 py-2 pr-4 pl-3 text-[14.5px] font-medium text-[#4a3b30] transition duration-300 hover:-translate-y-0.5 hover:border-[#35291f] hover:bg-[#35291f] hover:text-[#f4ece4]"
+                >
+                  <span className="text-[11px] text-[#b39a82] transition-transform duration-500 group-hover:rotate-180 group-hover:text-[#d6c3ad]">
+                    ✦
+                  </span>
+                  {t}
+                </a>
+              </Reveal>
+            ))}
+          </ul>
         </Section>
 
         {/* Cómo te ayudamos */}

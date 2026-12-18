@@ -11,7 +11,7 @@ export const CONTACTO = {
 /** Secciones de la página de inicio (sitio de una sola página). */
 /** Enlace de WhatsApp con un mensaje inicial sobre un servicio concreto. */
 export function whatsappSobre(servicio: string) {
-  const texto = `Hola, quiero consultar por ${servicio.toLowerCase()} con GESIMPLE`;
+  const texto = `Hola, quiero consultar por ${servicio.charAt(0).toLowerCase()}${servicio.slice(1)} con GESIMPLE`;
   return `https://wa.me/56920075810?text=${encodeURIComponent(texto)}`;
 }
 

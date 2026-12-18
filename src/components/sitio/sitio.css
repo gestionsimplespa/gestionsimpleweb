@@ -116,11 +116,6 @@ html:has(.sitio-root) {
     transform: translateY(6px);
   }
 }
-@keyframes sitio-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
 @keyframes sitio-spin-slow {
   to {
     transform: rotate(360deg);
@@ -156,14 +151,6 @@ html:has(.sitio-root) {
   animation: sitio-spin-slow 60s linear infinite;
 }
 
-/* ── Cinta de trámites ── */
-.marquee {
-  animation: sitio-marquee 38s linear infinite;
-}
-.marquee-wrap:hover .marquee {
-  animation-play-state: paused;
-}
-
 /* ── Brillo que recorre el botón principal ── */
 .btn-shine {
   position: relative;
@@ -197,11 +184,115 @@ html:has(.sitio-root) {
   .blob,
   .pulse-dot,
   .scroll-nudge,
-  .spin-slow,
-  .marquee {
+  .spin-slow {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+}
+
+/* ── Animación de bienvenida: la tarjeta pasa de una mano a otra (intro-entrega.tsx) ── */
+.intro-omitida .intro-overlay {
+  display: none;
+}
+html:has(.intro-overlay[data-jugando]) {
+  overflow: hidden;
+}
+/* La portada espera a que termine la bienvenida para animarse. */
+html:has(.intro-overlay[data-jugando]) :is(.hero-in, .hero-card, .pop-in, .bar-in) {
+  animation-play-state: paused;
+}
+
+.intro-da,
+.intro-recibe,
+.intro-tarjeta,
+.intro-check {
+  transform-box: view-box;
+}
+.intro-da {
+  animation: intro-da 3.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.intro-recibe {
+  animation: intro-recibe 3.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.intro-tarjeta {
+  transform-origin: 295px 118px;
+  animation: intro-tarjeta 3.6s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+.intro-check {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-check 3.6s ease both;
+}
+.intro-logo {
+  animation: sitio-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) 1.9s both;
+}
+.intro-lema {
+  animation: sitio-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) 2.15s both;
+}
+.intro-fade {
+  animation: sitio-fade-up 1.2s ease both;
+}
+
+@keyframes intro-da {
+  0% {
+    transform: translateX(-460px);
+  }
+  20%,
+  52% {
+    transform: translateX(0);
+  }
+  66%,
+  100% {
+    transform: translateX(-24px);
+  }
+}
+@keyframes intro-recibe {
+  0%,
+  5% {
+    transform: translateX(460px);
+  }
+  25%,
+  100% {
+    transform: translateX(0);
+  }
+}
+@keyframes intro-tarjeta {
+  0% {
+    transform: translate(-460px, 0);
+  }
+  20%,
+  30% {
+    transform: translate(0, 0);
+  }
+  41% {
+    transform: translate(105px, -46px) rotate(-4deg);
+  }
+  52%,
+  100% {
+    transform: translate(210px, 0);
+  }
+}
+@keyframes intro-check {
+  0%,
+  52% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  63%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay {
+    display: none;
   }
 }
