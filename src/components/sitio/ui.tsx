@@ -13,11 +13,23 @@ export function Section({ id, className, children }: { id?: string; className?: 
   );
 }
 
-export function SectionTitle({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
+export function SectionTitle({
+  eyebrow,
+  title,
+  intro,
+  as: Heading = "h2",
+}: {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+  as?: "h1" | "h2";
+}) {
   return (
     <div className="mx-auto max-w-2xl text-center">
       {eyebrow && <p className="text-sm font-semibold tracking-[0.14em] text-[#9a8068] uppercase">{eyebrow}</p>}
-      <h2 className="mt-2 font-serif text-[34px] leading-tight font-semibold text-[#35291f] sm:text-[42px]">{title}</h2>
+      <Heading className="mt-2 font-serif text-[34px] leading-tight font-semibold text-[#35291f] sm:text-[42px]">
+        {title}
+      </Heading>
       <div className="mx-auto mt-4 h-px w-16 bg-[#cdbba7]" />
       {intro && <p className="mt-4 text-[16px] leading-relaxed text-[#5c4a3d]">{intro}</p>}
     </div>

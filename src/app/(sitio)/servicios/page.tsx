@@ -2,34 +2,19 @@ import type { Metadata } from "next";
 import { Check, Clock, Info, Zap } from "lucide-react";
 import { DOCUMENTOS, INCLUYE } from "@/components/sitio/contenido";
 import { CONTACTO } from "@/components/sitio/contacto";
-import { CtaBand, Fingerprints, Section, SectionTitle, WhatsAppButton } from "@/components/sitio/ui";
+import { CtaBand, Fingerprints, Section, SectionTitle } from "@/components/sitio/ui";
 
 export const metadata: Metadata = { title: "Servicios" };
 
 export default function ServiciosPage() {
   return (
     <>
-      {/* Destino del código QR: el mensaje principal y el botón de contacto quedan arriba. */}
-      <section className="relative overflow-hidden">
+      {/* Destino del código QR: lo primero que se ve son los servicios. */}
+      <div className="relative overflow-hidden">
         <Fingerprints />
-        <div className="relative mx-auto max-w-3xl px-5 pt-14 pb-12 text-center sm:pt-20">
-          <p className="text-sm font-semibold tracking-[0.14em] text-[#9a8068] uppercase">Servicios</p>
-          <h1 className="mt-3 font-serif text-[40px] leading-[1.08] font-semibold sm:text-[54px]">
-            ¿No puedes asistir a realizar tu trámite?
-          </h1>
-          <p className="mt-4 font-serif text-[28px] text-[#735c4a] sm:text-[34px]">GESIMPLE lo hace por ti.</p>
-          <p className="mx-auto mt-5 max-w-xl text-[17px] leading-relaxed text-[#5c4a3d]">
-            Gestionamos, redactamos y coordinamos documentos privados que requieren autorización notarial de firma, para
-            personas y empresas.
-          </p>
-          <div className="mt-8">
-            <WhatsAppButton />
-          </div>
-        </div>
-      </section>
-
-      <Section className="pt-2 sm:pt-4">
+      <Section className="relative pt-14 sm:pt-20">
         <SectionTitle
+          as="h1"
           eyebrow="Qué gestionamos"
           title="Nuestros servicios"
           intro="Documentos privados que requieren autorización notarial de firma."
@@ -54,6 +39,7 @@ export default function ServiciosPage() {
           ))}
         </div>
       </Section>
+      </div>
 
       <div className="bg-[#efe8de]">
         <Section>
