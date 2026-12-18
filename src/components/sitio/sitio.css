@@ -1,47 +1,112 @@
-/* Sitio público: desplazamiento suave y animaciones de entrada. */
+/* Sitio público: desplazamiento suave, animaciones de entrada y detalles de movimiento. */
 html:has(.sitio-root) {
   scroll-behavior: smooth;
 }
 
+/* ── Aparición al entrar en pantalla (ver reveal.tsx) ── */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translate3d(0, 32px, 0);
   transition:
-    opacity 0.7s ease,
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.8s ease,
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal[data-variant="left"] {
+  transform: translate3d(-48px, 0, 0);
+}
+.reveal[data-variant="right"] {
+  transform: translate3d(48px, 0, 0);
+}
+.reveal[data-variant="scale"] {
+  transform: scale(0.94);
+}
+.reveal[data-variant="fade"] {
+  transform: none;
 }
 .reveal[data-visible="true"] {
   opacity: 1;
   transform: none;
 }
 
+/* Línea bajo los títulos: crece al aparecer. */
+.grow-line {
+  transform: scaleX(0);
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+.reveal[data-visible="true"] .grow-line {
+  transform: scaleX(1);
+}
+
+/* ── Portada ── */
 @keyframes sitio-fade-up {
   from {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translate3d(0, 26px, 0);
   }
   to {
     opacity: 1;
     transform: none;
   }
 }
-.hero-in {
-  animation: sitio-fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+@keyframes sitio-slide-in {
+  from {
+    opacity: 0;
+    transform: translate3d(60px, 0, 0) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
-
+@keyframes sitio-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sitio-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
 @keyframes sitio-float {
   0%,
   100% {
-    transform: translateY(0) rotate(0deg);
+    transform: translateY(0);
   }
   50% {
-    transform: translateY(-14px) rotate(3deg);
+    transform: translateY(-10px);
   }
 }
-.huella-float {
-  animation: sitio-float 9s ease-in-out infinite;
+@keyframes sitio-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -20px) scale(1.06);
+  }
+  66% {
+    transform: translate(-20px, 25px) scale(0.96);
+  }
 }
-
+@keyframes sitio-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgb(115 92 74 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(115 92 74 / 0);
+  }
+}
 @keyframes sitio-nudge {
   0%,
   100% {
@@ -51,8 +116,71 @@ html:has(.sitio-root) {
     transform: translateY(6px);
   }
 }
+@keyframes sitio-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes sitio-spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-in {
+  animation: sitio-fade-up 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.hero-card {
+  animation: sitio-slide-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pop-in {
+  animation: sitio-pop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.bar-in {
+  transform-origin: left;
+  animation: sitio-bar 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.float-soft {
+  animation: sitio-float 6s ease-in-out infinite;
+}
+.blob {
+  animation: sitio-drift 18s ease-in-out infinite;
+}
+.pulse-dot {
+  animation: sitio-pulse 1.6s ease-out infinite;
+}
 .scroll-nudge {
   animation: sitio-nudge 1.8s ease-in-out infinite;
+}
+.spin-slow {
+  animation: sitio-spin-slow 60s linear infinite;
+}
+
+/* ── Cinta de trámites ── */
+.marquee {
+  animation: sitio-marquee 38s linear infinite;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+
+/* ── Brillo que recorre el botón principal ── */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.8s ease;
+}
+.btn-shine:hover::after {
+  transform: translateX(120%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -60,12 +188,20 @@ html:has(.sitio-root) {
     scroll-behavior: auto;
   }
   .reveal,
+  .grow-line,
   .hero-in,
-  .huella-float,
-  .scroll-nudge {
-    animation: none;
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .hero-card,
+  .pop-in,
+  .bar-in,
+  .float-soft,
+  .blob,
+  .pulse-dot,
+  .scroll-nudge,
+  .spin-slow,
+  .marquee {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 }
