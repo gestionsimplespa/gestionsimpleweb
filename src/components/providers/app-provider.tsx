@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { LOCAL_USER, LocalRepository } from "@/lib/data/local";
 import { SupabaseRepository } from "@/lib/data/supabase";
+import { olvidarActividad } from "@/components/account/inactividad";
 import type { AppUser, DataRepository, UserRole } from "@/lib/data/types";
 
 type AppContextValue = {
@@ -76,6 +77,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!isSupabaseConfigured) return;
+    olvidarActividad();
     await getSupabaseBrowserClient().auth.signOut();
     router.replace("/login");
     router.refresh();

@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Watermark } from "@/components/brand/logo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import { MINUTOS_INACTIVIDAD } from "@/components/account/inactividad";
 
 const DOMAIN = "gesimple.cl";
 
@@ -32,6 +33,7 @@ export function LoginForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(params.get("error") ? "El enlace no es válido o expiró." : null);
   const [mode, setMode] = useState<"login" | "recover">("login");
+  const porInactividad = params.get("motivo") === "inactividad";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -138,6 +140,11 @@ export function LoginForm() {
                     onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
+              )}
+              {porInactividad && !error && (
+                <p role="status" className="rounded-lg border border-[#e3d7c9] bg-[#f8f6f2] px-3 py-2 text-sm text-[#5c4a3d]">
+                  Su sesión se cerró por seguridad tras {MINUTOS_INACTIVIDAD} minutos sin actividad. Vuelva a ingresar.
+                </p>
               )}
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
               <Button type="submit" size="lg" disabled={busy} className="w-full">
