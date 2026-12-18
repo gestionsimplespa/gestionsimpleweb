@@ -8,7 +8,6 @@ import {
   FileCheck2,
   Info,
   Mail,
-  MapPin,
   MapPinOff,
   Phone,
   Zap,
@@ -64,7 +63,6 @@ const CANALES = [
   },
   { icon: <Phone className="size-5" />, title: "Teléfono", value: CONTACTO.telefono, href: CONTACTO.telefonoHref },
   { icon: <Mail className="size-5" />, title: "Correo", value: CONTACTO.correo, href: `mailto:${CONTACTO.correo}` },
-  { icon: <MapPin className="size-5" />, title: "Cobertura", value: CONTACTO.cobertura },
 ];
 
 export default function InicioPage() {
@@ -347,9 +345,6 @@ export default function InicioPage() {
                     </Reveal>
                   ))}
                 </ul>
-                <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-[#d6c3ad] bg-white/60 px-4 py-2 text-[14px] text-[#5c4a3d]">
-                  <MapPin className="size-4 text-[#735c4a]" /> Cobertura: {CONTACTO.cobertura}
-                </p>
               </Reveal>
 
               <div>
@@ -447,7 +442,7 @@ export default function InicioPage() {
             </div>
           </Reveal>
 
-          <div className="mx-auto mt-14 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
+          <div className="mx-auto mt-14 grid max-w-5xl gap-4 text-left sm:grid-cols-2 lg:grid-cols-3 sm:[&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
             {CANALES.map((c, i) => {
               const body = (
                 <>

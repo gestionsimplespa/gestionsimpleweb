@@ -62,7 +62,6 @@ export function SiteFooter() {
                 {CONTACTO.correo}
               </a>
             </li>
-            <li>{CONTACTO.cobertura}</li>
           </ul>
         </div>
 
