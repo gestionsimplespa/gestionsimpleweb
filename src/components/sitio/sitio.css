@@ -3,6 +3,12 @@ html:has(.sitio-root) {
   scroll-behavior: smooth;
 }
 
+/* Los elementos que entran deslizándose no deben ensanchar la página en móvil.
+   `clip` (no `hidden`) para no crear un contenedor de scroll. */
+.sitio-root {
+  overflow-x: clip;
+}
+
 /* ── Aparición al entrar en pantalla (ver reveal.tsx) ── */
 .reveal {
   opacity: 0;
@@ -189,5 +195,30 @@ html:has(.sitio-root) {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
+  }
+}
+
+/* ── Video de bienvenida (intro-video.tsx) ── */
+.intro-omitida .intro-overlay {
+  display: none;
+}
+html:has(.intro-overlay[data-jugando]) {
+  overflow: hidden;
+}
+/* La portada espera a que termine el video para animarse. */
+html:has(.intro-overlay[data-jugando]) :is(.hero-in, .hero-card, .pop-in, .bar-in) {
+  animation-play-state: paused;
+}
+/* Bordes del video difuminados para que se funda con el fondo. */
+.intro-video-marco {
+  mask-image:
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent),
+    linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+  -webkit-mask-composite: source-in;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro-overlay {
+    display: none;
   }
 }
