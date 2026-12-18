@@ -12,6 +12,7 @@ import { Watermark } from "@/components/brand/logo";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 import { MINUTOS_INACTIVIDAD } from "@/components/account/inactividad";
+import { destinoSeguro } from "@/lib/redirect";
 
 const DOMAIN = "gesimple.cl";
 
@@ -21,9 +22,6 @@ function normalizeLogin(v: string): string {
   return t && !t.includes("@") ? `${t}@${DOMAIN}` : t;
 }
 
-function safeNext(v: string | null): string {
-  return v && v.startsWith("/") && !v.startsWith("//") ? v : "/dashboard";
-}
 
 export function LoginForm() {
   const router = useRouter();
@@ -50,7 +48,7 @@ export function LoginForm() {
           setError(/invalid/i.test(error.message) ? "Correo o contraseña incorrectos." : error.message);
           return;
         }
-        router.replace(safeNext(params.get("next")));
+        router.replace(destinoSeguro(params.get("next")));
         router.refresh();
       } else {
         const { error } = await sb.auth.resetPasswordForEmail(login, {
