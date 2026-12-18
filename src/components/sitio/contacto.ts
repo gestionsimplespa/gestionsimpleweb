@@ -8,9 +8,9 @@ export const CONTACTO = {
   cobertura: "Lo Barnechea y Región Metropolitana",
 } as const;
 
+/** Secciones de la página de inicio (sitio de una sola página). */
 export const NAV = [
-  { href: "/", label: "Inicio" },
-  { href: "/servicios", label: "Servicios" },
-  { href: "/como-funciona", label: "Cómo funciona" },
-  { href: "/contacto", label: "Contacto" },
+  { id: "inicio", href: "/#inicio", label: "Inicio" },
+  { id: "servicios", href: "/#servicios", label: "Servicios" },
+  { id: "contacto", href: "/#contacto", label: "Contacto" },
 ] as const;

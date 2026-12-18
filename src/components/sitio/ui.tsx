@@ -5,9 +5,20 @@ import { WhatsAppIcon } from "./whatsapp-icon";
 
 /** Piezas visuales compartidas por las páginas públicas. */
 
-export function Section({ id, className, children }: { id?: string; className?: string; children: React.ReactNode }) {
+export function Section({
+  id,
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <section id={id} className={cn("mx-auto max-w-6xl px-5 py-14 sm:py-20", className)}>
+    <section
+      id={id}
+      className={cn("mx-auto max-w-6xl px-5 py-14 sm:py-20", className)}
+    >
       {children}
     </section>
   );
@@ -26,17 +37,31 @@ export function SectionTitle({
 }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      {eyebrow && <p className="text-sm font-semibold tracking-[0.14em] text-[#9a8068] uppercase">{eyebrow}</p>}
+      {eyebrow && (
+        <p className="text-sm font-semibold tracking-[0.14em] text-[#9a8068] uppercase">
+          {eyebrow}
+        </p>
+      )}
       <Heading className="mt-2 font-serif text-[34px] leading-tight font-semibold text-[#35291f] sm:text-[42px]">
         {title}
       </Heading>
       <div className="mx-auto mt-4 h-px w-16 bg-[#cdbba7]" />
-      {intro && <p className="mt-4 text-[16px] leading-relaxed text-[#5c4a3d]">{intro}</p>}
+      {intro && (
+        <p className="mt-4 text-[16px] leading-relaxed text-[#5c4a3d]">
+          {intro}
+        </p>
+      )}
     </div>
   );
 }
 
-export function WhatsAppButton({ className, label = "Hablemos por WhatsApp" }: { className?: string; label?: string }) {
+export function WhatsAppButton({
+  className,
+  label = "Hablemos por WhatsApp",
+}: {
+  className?: string;
+  label?: string;
+}) {
   return (
     <a
       href={CONTACTO.whatsapp}
@@ -52,7 +77,13 @@ export function WhatsAppButton({ className, label = "Hablemos por WhatsApp" }: {
   );
 }
 
-export function SecondaryLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function SecondaryLink({
+  href,
+  children,
+}: {
+  href: string;
+  children: React.ReactNode;
+}) {
   return (
     <Link
       href={href}
@@ -66,31 +97,22 @@ export function SecondaryLink({ href, children }: { href: string; children: Reac
 /** Huellas decorativas de la marca, en esquinas opuestas. */
 export function Fingerprints() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/huella-tl.svg" alt="" className="absolute -top-6 -left-8 w-40 opacity-60 sm:w-64" />
+      <img
+        src="/brand/huella-tl.svg"
+        alt=""
+        className="huella-float absolute -top-6 -left-8 w-40 opacity-60 sm:w-64"
+      />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/huella-br.svg" alt="" className="absolute -right-8 -bottom-6 w-44 opacity-60 sm:w-72" />
+      <img
+        src="/brand/huella-br.svg"
+        alt=""
+        className="huella-float absolute -right-8 -bottom-6 w-44 opacity-60 [animation-delay:-4.5s] sm:w-72"
+      />
     </div>
-  );
-}
-
-export function CtaBand() {
-  return (
-    <section className="relative overflow-hidden bg-[#35291f] text-[#f4ece4]">
-      <div className="mx-auto max-w-4xl px-5 py-16 text-center sm:py-20">
-        <p className="font-serif text-[30px] leading-snug sm:text-[40px]">
-          Tú nos cuentas qué necesitas.
-          <br />
-          <span className="text-[#d6c3ad]">Nosotros te ayudamos a gestionarlo.</span>
-        </p>
-        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <WhatsAppButton className="bg-[#f4ece4] text-[#35291f] hover:bg-white" />
-          <a href={`mailto:${CONTACTO.correo}`} className="text-sm text-[#d6c3ad] underline-offset-4 hover:underline">
-            o escríbenos a {CONTACTO.correo}
-          </a>
-        </div>
-      </div>
-    </section>
   );
 }

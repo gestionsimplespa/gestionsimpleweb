@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/sitio/site-footer";
 import { SiteHeader } from "@/components/sitio/site-header";
+import { WhatsAppFloat } from "@/components/sitio/whatsapp-float";
+import "@/components/sitio/sitio.css";
 
 export const metadata: Metadata = {
   description:
@@ -11,10 +13,11 @@ export const metadata: Metadata = {
 
 export default function SitioLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f7f4ef] text-[#35291f]">
+    <div className="sitio-root flex min-h-dvh flex-col bg-[#f7f4ef] text-[#35291f]">
       <SiteHeader />
       <main className="flex-1">{children}</main>
       <SiteFooter />
+      <WhatsAppFloat />
     </div>
   );
 }

@@ -53,33 +53,6 @@ export const DOCUMENTOS: { icon: LucideIcon; title: string; text: string }[] = [
   },
 ];
 
-export const PASOS: { title: string; text: string }[] = [
-  {
-    title: "Cuéntanos qué necesitas",
-    text: "Recibimos tu solicitud y te asignamos un código de seguimiento para que sepas siempre en qué etapa está tu trámite.",
-  },
-  {
-    title: "Recibe tu cotización",
-    text: "Te informamos el precio, los plazos estimados y las condiciones. Los gastos notariales y de terceros se informan por separado.",
-  },
-  {
-    title: "Preparamos el documento",
-    text: "Redactamos tu documento con los antecedentes que nos entregues, o revisamos el tuyo. Lo apruebas antes de firmar.",
-  },
-  {
-    title: "Videollamada con el notario",
-    text: "El notario verifica tu identidad y voluntad por videollamada. Firmas el documento y estampas tu huella.",
-  },
-  {
-    title: "Retiro y notaría",
-    text: "Retiramos el documento original y lo llevamos a la notaría colaboradora para su autorización.",
-  },
-  {
-    title: "Recibe tu documento",
-    text: "Te enviamos el documento final en formato digital, con firma electrónica avanzada del notario cuando corresponda.",
-  },
-];
-
 export const INCLUYE = [
   "Recepción y revisión administrativa de tu solicitud y antecedentes.",
   "Redacción y preparación de documentos privados.",
