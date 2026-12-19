@@ -5,11 +5,13 @@
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { cleanRut, looksLikeRut } from "@/lib/rut";
 import type { AppUser } from "@/lib/data/types";
+import { totales, validarLineas } from "@/lib/cotizacion/calculo";
+import { formatCLP } from "@/lib/format";
 import { groupMeetings } from "./meetings";
 import { estado, signersLocked, statusLabel, validateTransition } from "./estados";
 import type {
-  EmailResult, NewTramiteDocument, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent, TramiteInput,
-  TramiteQuery, TramitesRepository, TramiteSigner,
+  EmailResult, NewTramiteDocument, NewTramiteQuote, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent,
+  TramiteInput, TramiteQuery, TramiteQuote, TramitesRepository, TramiteSigner,
 } from "./types";
 
 interface TramitesDB extends DBSchema {
@@ -18,18 +20,24 @@ interface TramitesDB extends DBSchema {
   signers: { key: string; value: TramiteSigner; indexes: { by_tramite: string } };
   documents: { key: string; value: TramiteDocument & { blob: Blob }; indexes: { by_tramite: string } };
   events: { key: number; value: Omit<TramiteEvent, "id"> & { id?: number }; indexes: { by_tramite: string } };
+  quotes: { key: string; value: TramiteQuote; indexes: { by_tramite: string } };
 }
 
 let dbPromise: Promise<IDBPDatabase<TramitesDB>> | null = null;
 function db() {
   if (!dbPromise) {
-    dbPromise = openDB<TramitesDB>("gesimple-tramites", 1, {
-      upgrade(d) {
-        d.createObjectStore("counters", { keyPath: "year" });
-        d.createObjectStore("tramites", { keyPath: "id" });
-        d.createObjectStore("signers", { keyPath: "id" }).createIndex("by_tramite", "tramite_id");
-        d.createObjectStore("documents", { keyPath: "id" }).createIndex("by_tramite", "tramite_id");
-        d.createObjectStore("events", { keyPath: "id", autoIncrement: true }).createIndex("by_tramite", "tramite_id");
+    dbPromise = openDB<TramitesDB>("gesimple-tramites", 2, {
+      upgrade(d, oldVersion) {
+        if (oldVersion < 1) {
+          d.createObjectStore("counters", { keyPath: "year" });
+          d.createObjectStore("tramites", { keyPath: "id" });
+          d.createObjectStore("signers", { keyPath: "id" }).createIndex("by_tramite", "tramite_id");
+          d.createObjectStore("documents", { keyPath: "id" }).createIndex("by_tramite", "tramite_id");
+          d.createObjectStore("events", { keyPath: "id", autoIncrement: true }).createIndex("by_tramite", "tramite_id");
+        }
+        if (oldVersion < 2) {
+          d.createObjectStore("quotes", { keyPath: "id" }).createIndex("by_tramite", "tramite_id");
+        }
       },
     });
   }
@@ -271,6 +279,48 @@ export class LocalTramites implements TramitesRepository {
   async findByCode(code: string) {
     const c = code.trim().toUpperCase();
     return (await (await db()).getAll("tramites")).find((t) => t.code === c) ?? null;
+  }
+
+  async listQuotes(tramiteId: string) {
+    const all = await (await db()).getAllFromIndex("quotes", "by_tramite", tramiteId);
+    return all.sort((a, b) => b.number - a.number);
+  }
+
+  async createQuote(tramiteId: string, input: NewTramiteQuote) {
+    const t = await this.get(tramiteId);
+    if (!t) throw new Error("Trámite no encontrado.");
+    if (t.status === 17) throw new Error("El trámite está cerrado: no se pueden generar cotizaciones.");
+    if (t.status === 18 && (t.hold_kind === "rechazado" || t.hold_kind === "anulado")) {
+      throw new Error(`El trámite está ${t.hold_kind}: no se pueden generar cotizaciones.`);
+    }
+    const problema = validarLineas(input.items);
+    if (problema) throw new Error(problema);
+    if (!Number.isInteger(input.valid_days) || input.valid_days < 1 || input.valid_days > 90) {
+      throw new Error("La vigencia debe estar entre 1 y 90 días.");
+    }
+    const previas = await this.listQuotes(tramiteId);
+    const items = input.items.map((l) => ({ ...l, nombre: l.nombre.trim().replace(/\s+/g, " ") }));
+    const tot = totales(items);
+    const q: TramiteQuote = {
+      id: crypto.randomUUID(),
+      tramite_id: tramiteId,
+      number: (previas[0]?.number ?? 0) + 1,
+      items,
+      total_notary: tot.notaria,
+      total_fees: tot.gesimple,
+      total: tot.total,
+      valid_days: input.valid_days,
+      notes: input.notes.trim().slice(0, 1000),
+      created_by_name: this.user.name,
+      created_at: new Date().toISOString(),
+    };
+    await (await db()).add("quotes", q);
+    await this.log({
+      tramite_id: tramiteId, kind: "cotizacion", from_status: null, to_status: t.status,
+      note: `Cotización N.º ${q.number} generada por ${formatCLP(q.total)}`,
+      details: { cotizacion: q.id, numero: q.number, total: q.total },
+    });
+    return q;
   }
 
   async listEvents(tramiteId: string) {

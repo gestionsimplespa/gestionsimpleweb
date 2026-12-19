@@ -10,8 +10,9 @@ import { useApp } from "@/components/providers/app-provider";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { formatRut } from "@/lib/rut";
 import { CHANNEL_LABELS, estado, HOLD_LABELS, missingIntake, pathFor, statusLabel } from "@/lib/tramites/estados";
-import type { Tramite, TramiteDocument, TramiteEvent, TramiteSigner } from "@/lib/tramites/types";
+import type { Tramite, TramiteDocument, TramiteEvent, TramiteQuote, TramiteSigner } from "@/lib/tramites/types";
 import { cn } from "@/lib/utils";
+import { CotizacionCard } from "./cotizacion-card";
 import { DocumentsCard } from "./documents-card";
 import { HistoryCard } from "./history-card";
 import { SignersCard } from "./signers-card";
@@ -71,17 +72,21 @@ export function TramiteDetail({ id }: { id: string }) {
   const [signers, setSigners] = useState<TramiteSigner[]>([]);
   const [docs, setDocs] = useState<TramiteDocument[]>([]);
   const [events, setEvents] = useState<TramiteEvent[]>([]);
+  const [quotes, setQuotes] = useState<TramiteQuote[]>([]);
   const [statusOpen, setStatusOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [sending, setSending] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const [tr, sg, dc, ev] = await Promise.all([repo.get(id), repo.listSigners(id), repo.listDocuments(id), repo.listEvents(id)]);
+      const [tr, sg, dc, ev, qt] = await Promise.all([
+        repo.get(id), repo.listSigners(id), repo.listDocuments(id), repo.listEvents(id), repo.listQuotes(id),
+      ]);
       setT(tr);
       setSigners(sg);
       setDocs(dc);
       setEvents(ev);
+      setQuotes(qt);
     } catch (e) {
       toast.error(errorMessage(e));
       setT((prev) => prev ?? null);
@@ -197,6 +202,7 @@ export function TramiteDetail({ id }: { id: string }) {
               <Row label="Registrado por" value={`${t.created_by_name} · ${formatDateTime(t.created_at)}`} />
             </dl>
           </section>
+          <CotizacionCard tramite={t} quotes={quotes} onChanged={changed} />
           <SignersCard tramite={t} signers={signers} onChanged={changed} />
           <DocumentsCard tramite={t} documents={docs} onChanged={changed} />
           <HistoryCard tramiteId={t.id} events={events} onChanged={load} />

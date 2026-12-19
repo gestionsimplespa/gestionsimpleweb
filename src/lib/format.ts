@@ -37,3 +37,8 @@ export function initials(name: string): string {
   if (parts.length === 0) return "?";
   return ((parts[0][0] ?? "") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
+
+/** Monto en pesos chilenos: $14.000 */
+export function formatCLP(n: number): string {
+  return `$${numberFmt.format(Math.round(n))}`;
+}

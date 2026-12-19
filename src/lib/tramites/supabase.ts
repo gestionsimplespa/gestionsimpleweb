@@ -6,11 +6,23 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanRut, looksLikeRut } from "@/lib/rut";
 import { groupMeetings } from "./meetings";
 import type {
-  EmailResult, NewTramiteDocument, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent, TramiteInput,
-  TramiteQuery, TramitesRepository, TramiteSigner,
+  EmailResult, NewTramiteDocument, NewTramiteQuote, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent,
+  TramiteInput, TramiteQuery, TramiteQuote, TramitesRepository, TramiteSigner,
 } from "./types";
 
 export const BUCKET_TRAMITES = "tramites";
+
+/** bigint de Postgres llega como número o texto según el tamaño: se normaliza a número. */
+function toQuote(r: Record<string, unknown>): TramiteQuote {
+  return {
+    ...(r as unknown as TramiteQuote),
+    total_notary: Number(r.total_notary),
+    total_fees: Number(r.total_fees),
+    total: Number(r.total),
+    notes: (r.notes as string) ?? "",
+    created_by_name: (r.created_by_name as string) ?? "",
+  };
+}
 
 const TRAMITE_COLS =
   "id, code, client_type, client_name, client_rut, client_phone, client_email, comuna, pickup_address, document_type, " +
@@ -18,6 +30,7 @@ const TRAMITE_COLS =
   "hold_kind, hold_reason, hold_from, return_status, created_by, created_by_name, created_at, updated_at";
 const SIGNER_COLS =
   "id, tramite_id, full_name, rut, email, phone, status, meeting_at, meeting_platform, meeting_link, signed_at, created_at";
+const QUOTE_COLS = "id, tramite_id, number, items, total_notary, total_fees, total, valid_days, notes, created_by_name, created_at";
 const DOC_COLS = "id, tramite_id, category, file_name, file_mime, file_size, file_path, note, uploaded_by, uploaded_by_name, created_at";
 
 function fail(context: string, error: { message: string } | null): never {
@@ -201,6 +214,36 @@ export class SupabaseTramites implements TramitesRepository {
     const { data, error } = await this.sb.from("tramites").select(TRAMITE_COLS).eq("code", code.trim().toUpperCase()).maybeSingle();
     if (error) fail("No fue posible buscar el trámite", error);
     return (data as unknown as Tramite) ?? null;
+  }
+
+  async listQuotes(tramiteId: string) {
+    const { data, error } = await this.sb
+      .from("tramite_quotes")
+      .select(QUOTE_COLS)
+      .eq("tramite_id", tramiteId)
+      .order("number", { ascending: false });
+    if (error) {
+      // La tabla aún no existe: falta ejecutar la migración de cotizaciones.
+      if (/tramite_quotes/.test(error.message) && /(does not exist|schema cache)/i.test(error.message)) return [];
+      fail("No fue posible cargar las cotizaciones", error);
+    }
+    return (data ?? []).map(toQuote);
+  }
+
+  async createQuote(tramiteId: string, input: NewTramiteQuote) {
+    const { data, error } = await this.sb.rpc("create_tramite_quote", {
+      p_tramite: tramiteId,
+      p_items: input.items,
+      p_valid_days: input.valid_days,
+      p_notes: input.notes,
+    });
+    if (error) {
+      if (/create_tramite_quote/.test(error.message) && /(does not exist|schema cache|Could not find)/i.test(error.message)) {
+        throw new Error("Falta activar las cotizaciones en la base de datos (ejecute el SQL de cotizaciones en Supabase).");
+      }
+      fail("No fue posible guardar la cotización", error);
+    }
+    return toQuote(data as Record<string, unknown>);
   }
 
   async listEvents(tramiteId: string) {

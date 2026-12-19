@@ -1,0 +1,102 @@
+/**
+ * Tarifas de la calculadora de gestiones (CALCULOS_GESIMPLE.xlsx, hoja "Calculadora").
+ * Generado a partir del Excel: para actualizar precios, cambiar los montos aquí (o regenerar desde un Excel nuevo).
+ */
+
+export type Tarifa = {
+  id: string;
+  nombre: string;
+  /** Tarifa de la notaría por unidad (CLP). */
+  notaria: number;
+  /** Tarifa GESIMPLE por unidad, sin redacción (CLP). */
+  gesimple: number;
+};
+
+/** Cargo fijo de redacción por unidad, cuando GESIMPLE redacta (columna F del Excel). */
+export const CARGO_REDACCION = 3000;
+
+export const TARIFAS: Tarifa[] = [
+  { id: "autorizacion-de-firma-1-firma", nombre: "Autorización de firma, 1 firma", notaria: 4000, gesimple: 7000 },
+  { id: "autorizacion-de-firma-2-firmas-en-una-hoja", nombre: "Autorización de firma, 2 firmas en una hoja", notaria: 6000, gesimple: 9000 },
+  { id: "firma-electronica", nombre: "Firma electrónica", notaria: 2000, gesimple: 7000 },
+  { id: "fotocopia-legalizada", nombre: "Fotocopia legalizada", notaria: 2000, gesimple: 7000 },
+  { id: "fotocopia-legalizada-de-legajo-de-hasta-6-hojas", nombre: "Fotocopia legalizada de legajo de hasta 6 hojas", notaria: 9000, gesimple: 9000 },
+  { id: "legalizacion-de-planos", nombre: "Legalización de planos", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-simple-o-de-texto-libre", nombre: "Declaración jurada simple o de texto libre", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-con-un-testigo", nombre: "Declaración jurada con un testigo", notaria: 5000, gesimple: 8000 },
+  { id: "declaracion-jurada-con-dos-testigos", nombre: "Declaración jurada con dos testigos", notaria: 6000, gesimple: 9000 },
+  { id: "declaracion-de-solteria-sin-testigos", nombre: "Declaración de soltería sin testigos", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-de-solteria-con-testigos", nombre: "Declaración de soltería con testigos", notaria: 6000, gesimple: 9000 },
+  { id: "declaracion-jurada-de-alcoholes", nombre: "Declaración jurada de alcoholes", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-de-cesantia", nombre: "Declaración jurada de cesantía", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-de-expensas-con-fea", nombre: "Declaración jurada de expensas con FEA", notaria: 6000, gesimple: 9000 },
+  { id: "declaracion-jurada-extravio-licencia-de-conducir-con-fea", nombre: "Declaración jurada extravío licencia de conducir con FEA", notaria: 6000, gesimple: 9000 },
+  { id: "declaracion-jurada-fe-de-vida-supervivencia-con-fea", nombre: "Declaración jurada-fe de vida/supervivencia con FEA", notaria: 6000, gesimple: 9000 },
+  { id: "declaracion-jurada-de-ingresos", nombre: "Declaración jurada de ingresos", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-no-donante-con-fea", nombre: "Declaración jurada no donante con FEA", notaria: 6000, gesimple: 9000 },
+  { id: "declaracion-jurada-no-partido-politico", nombre: "Declaración jurada no partido político", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-permiso-sin-goce-de-sueldo", nombre: "Declaración jurada permiso sin goce de sueldo", notaria: 4000, gesimple: 7000 },
+  { id: "declaracion-jurada-de-mudanza-salvoconducto", nombre: "Declaración jurada de mudanza (salvoconducto)", notaria: 5000, gesimple: 9000 },
+  { id: "autorizacion-de-adosamiento", nombre: "Autorización de adosamiento", notaria: 5000, gesimple: 9000 },
+  { id: "carta-de-aceptacion-finiquito-de-seguro", nombre: "Carta de aceptación finiquito de seguro", notaria: 5000, gesimple: 9000 },
+  { id: "transaccion-o-avenimiento-1-firma", nombre: "Transacción o avenimiento 1 firma", notaria: 10000, gesimple: 12000 },
+  { id: "transaccion-o-avenimiento-2-firmas", nombre: "Transacción o avenimiento 2 firmas", notaria: 15000, gesimple: 15000 },
+  { id: "carta-mutuo-acuerdo", nombre: "Carta mutuo acuerdo", notaria: 6000, gesimple: 9000 },
+  { id: "certificado-de-residencia", nombre: "Certificado de residencia", notaria: 4000, gesimple: 7000 },
+  { id: "certificado-notarial", nombre: "Certificado notarial", notaria: 0, gesimple: 20000 },
+  { id: "carta-de-invitacion-para-extranjero-con-fea", nombre: "Carta de invitación para extranjero con FEA", notaria: 6000, gesimple: 9000 },
+  { id: "carta-certificada", nombre: "Carta certificada", notaria: 18000, gesimple: 12000 },
+  { id: "contrato-de-trabajo", nombre: "Contrato de trabajo", notaria: 6000, gesimple: 9000 },
+  { id: "contrato-de-trabajo-extranjeros-con-fea", nombre: "Contrato de trabajo extranjeros con FEA", notaria: 8000, gesimple: 12000 },
+  { id: "anexo-de-contrato-de-trabajo", nombre: "Anexo de contrato de trabajo", notaria: 6000, gesimple: 9000 },
+  { id: "renuncia-voluntaria-dos-copias", nombre: "Renuncia voluntaria (dos copias)", notaria: 4000, gesimple: 7000 },
+  { id: "finiquito-de-trabajo", nombre: "Finiquito de trabajo", notaria: 5000, gesimple: 9000 },
+  { id: "finiquito-de-trabajo-confeccionado-en-la-notaria", nombre: "Finiquito de trabajo confeccionado en la notaría", notaria: 6000, gesimple: 10000 },
+  { id: "finiquito-de-obra-o-servicio-dos-copias", nombre: "Finiquito de obra o servicio (dos copias)", notaria: 10000, gesimple: 12000 },
+  { id: "oferta-laboral", nombre: "Oferta laboral", notaria: 6000, gesimple: 9000 },
+  { id: "certificado-de-finiquito-no-firmado", nombre: "Certificado de finiquito no firmado", notaria: 10000, gesimple: 12000 },
+  { id: "vigencia-contrato-de-trabajo-o-antiguedad-laboral", nombre: "Vigencia contrato de trabajo o antigüedad laboral", notaria: 5000, gesimple: 9000 },
+  { id: "contrato-de-arriendo-de-inmueble-1-firma", nombre: "Contrato de arriendo de inmueble, 1 firma", notaria: 8000, gesimple: 10000 },
+  { id: "contrato-de-arriendo-de-inmueble-2-firmas", nombre: "Contrato de arriendo de inmueble, 2 firmas", notaria: 15000, gesimple: 12000 },
+  { id: "contrato-de-arriendo-de-inmueble-3-firmas-y-2-copias", nombre: "Contrato de arriendo de inmueble, 3 firmas y 2 copias", notaria: 20000, gesimple: 15000 },
+  { id: "contrato-de-arriendo-de-inmueble-mas-de-3-firmas", nombre: "Contrato de arriendo de inmueble, más de 3 firmas", notaria: 25000, gesimple: 18000 },
+  { id: "contrato-de-subarrendamiento-1-firma", nombre: "Contrato de subarrendamiento, 1 firma", notaria: 8000, gesimple: 10000 },
+  { id: "contrato-de-subarrendamiento-2-firmas", nombre: "Contrato de subarrendamiento, 2 firmas", notaria: 15000, gesimple: 12000 },
+  { id: "contrato-de-subarrendamiento-3-firmas", nombre: "Contrato de subarrendamiento, 3 firmas", notaria: 25000, gesimple: 15000 },
+  { id: "copia-extra-contrato-subarrendamiento", nombre: "Copia extra contrato subarrendamiento", notaria: 5000, gesimple: 5000 },
+  { id: "termino-de-contrato-de-arriendo", nombre: "Término de contrato de arriendo", notaria: 10000, gesimple: 12000 },
+  { id: "carta-aviso-contrato-de-arriendo-dos-copias", nombre: "Carta aviso contrato de arriendo (dos copias)", notaria: 8000, gesimple: 10000 },
+  { id: "anexo-de-contrato-de-arriendo", nombre: "Anexo de contrato de arriendo", notaria: 10000, gesimple: 12000 },
+  { id: "inventario-asociado-a-arriendo", nombre: "Inventario asociado a arriendo", notaria: 5000, gesimple: 8000 },
+  { id: "contrato-de-arriendo-de-vehiculo-o-maquinaria", nombre: "Contrato de arriendo de vehículo o maquinaria", notaria: 15000, gesimple: 15000 },
+  { id: "contrato-de-obra-o-prestacion-de-servicios-1-firma", nombre: "Contrato de obra o prestación de servicios, 1 firma", notaria: 10000, gesimple: 12000 },
+  { id: "contrato-de-obra-o-prestacion-de-servicios", nombre: "Contrato de obra o prestación de servicios", notaria: 20000, gesimple: 15000 },
+  { id: "anexo-de-contrato-de-obra-o-servicios", nombre: "Anexo de contrato de obra o servicios", notaria: 10000, gesimple: 12000 },
+  { id: "copia-extra-contrato", nombre: "Copia extra contrato", notaria: 5000, gesimple: 5000 },
+  { id: "contrato-de-garantia", nombre: "Contrato de garantía", notaria: 20000, gesimple: 15000 },
+  { id: "contrato-suma-alzada-con-fea", nombre: "Contrato suma alzada con FEA", notaria: 40000, gesimple: 18000 },
+  { id: "acuerdo-de-confidencialidad", nombre: "Acuerdo de confidencialidad", notaria: 10000, gesimple: 12000 },
+  { id: "comodato-2-firmas-o-mas-con-fea", nombre: "Comodato 2 firmas o más con FEA", notaria: 23000, gesimple: 15000 },
+  { id: "comodato-1-firma", nombre: "Comodato 1 firma", notaria: 10000, gesimple: 12000 },
+  { id: "contrafianza", nombre: "Contrafianza", notaria: 20000, gesimple: 15000 },
+  { id: "dacion-en-pago-meson-con-fea", nombre: "Dación en pago mesón con FEA", notaria: 35000, gesimple: 18000 },
+  { id: "acuerdo-entre-privados-meson-con-fea", nombre: "Acuerdo entre privados mesón con FEA", notaria: 23000, gesimple: 15000 },
+  { id: "contrato-de-asociacion-cuentas-en-participacion-con-fea", nombre: "Contrato de asociación/cuentas en participación con FEA", notaria: 20000, gesimple: 15000 },
+  { id: "resciliacion-de-contrato-privado", nombre: "Resciliación de contrato privado", notaria: 25000, gesimple: 18000 },
+  { id: "cierre-de-negocio", nombre: "Cierre de negocio", notaria: 15000, gesimple: 15000 },
+  { id: "sociedad-de-hecho", nombre: "Sociedad de hecho", notaria: 20000, gesimple: 15000 },
+  { id: "cesion-de-derecho-leasing-con-fea", nombre: "Cesión de derecho (leasing) con FEA", notaria: 38000, gesimple: 18000 },
+  { id: "compraventa-privada", nombre: "Compraventa privada", notaria: 25000, gesimple: 18000 },
+  { id: "promesa-compraventa-privada-sin-instrucciones-meson", nombre: "Promesa compraventa privada sin instrucciones (mesón)", notaria: 30000, gesimple: 20000 },
+  { id: "disolucion-de-sociedad-privada", nombre: "Disolución de sociedad privada", notaria: 30000, gesimple: 20000 },
+  { id: "compraventa-o-cesion-de-patente-comercial", nombre: "Compraventa o cesión de patente comercial", notaria: 35000, gesimple: 20000 },
+  { id: "compraventa-o-cesion-de-acciones", nombre: "Compraventa o cesión de acciones", notaria: 20000, gesimple: 18000 },
+  { id: "poder-o-mandato-simple-redaccion-propia-con-fea", nombre: "Poder o mandato simple, redacción propia con FEA", notaria: 6000, gesimple: 10000 },
+  { id: "poder-bancario-con-fea", nombre: "Poder bancario con FEA", notaria: 8000, gesimple: 12000 },
+  { id: "poder-especial-ante-el-sii-con-fea", nombre: "Poder especial ante el SII con FEA", notaria: 6000, gesimple: 10000 },
+  { id: "poder-para-administracion-de-inmueble-con-fea", nombre: "Poder para administración de inmueble con FEA", notaria: 8000, gesimple: 12000 },
+  { id: "poder-para-cobro-de-finiquito-o-pension-con-fea", nombre: "Poder para cobro de finiquito o pensión con FEA", notaria: 6000, gesimple: 10000 },
+  { id: "poder-para-solicitar-placas-de-vehiculo-con-fea", nombre: "Poder para solicitar placas de vehículo con FEA", notaria: 8000, gesimple: 12000 },
+  { id: "mandato-para-posesion-efectiva-intestada-con-fea", nombre: "Mandato para posesión efectiva intestada con FEA", notaria: 8000, gesimple: 15000 },
+  { id: "patrocinio-o-demanda-1-firma", nombre: "Patrocinio o demanda, 1 firma", notaria: 4000, gesimple: 9000 },
+];

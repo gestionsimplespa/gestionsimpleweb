@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, FilePlus2, FileText, Loader2, Mail, MessageSquarePlus, Pencil, StickyNote, Users } from "lucide-react";
+import { ArrowRight, Calculator, FilePlus2, FileText, Loader2, Mail, MessageSquarePlus, Pencil, StickyNote, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/components/common";
@@ -19,6 +19,7 @@ const ICONS = {
   documento: FileText,
   correo: Mail,
   nota: StickyNote,
+  cotizacion: Calculator,
 } as const;
 
 function title(e: TramiteEvent): string {

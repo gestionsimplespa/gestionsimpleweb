@@ -1,4 +1,5 @@
 /** Tipos del módulo de Trámites (Manual de Protocolos v1.2). */
+import type { LineaCotizacion } from "@/lib/cotizacion/calculo";
 
 export type HoldKind = "observado" | "rechazado" | "anulado";
 export type Channel = "whatsapp" | "correo" | "telefono" | "formulario";
@@ -87,7 +88,7 @@ export type TramiteDocument = {
 export type TramiteEvent = {
   id: string;
   tramite_id: string;
-  kind: "creado" | "estado" | "datos" | "firmante" | "documento" | "correo" | "nota";
+  kind: "creado" | "estado" | "datos" | "firmante" | "documento" | "correo" | "nota" | "cotizacion";
   from_status: number | null;
   to_status: number | null;
   note: string | null;
@@ -122,6 +123,24 @@ export type NewTramiteDocument = {
   ext: string;
 };
 
+/** Cotización guardada de un trámite (no se modifica: para corregir se genera una nueva). */
+export type TramiteQuote = {
+  id: string;
+  tramite_id: string;
+  /** Correlativo dentro del trámite: 1, 2, 3… */
+  number: number;
+  items: LineaCotizacion[];
+  total_notary: number;
+  total_fees: number;
+  total: number;
+  valid_days: number;
+  notes: string;
+  created_by_name: string;
+  created_at: string;
+};
+
+export type NewTramiteQuote = { items: LineaCotizacion[]; valid_days: number; notes: string };
+
 export type EmailResult = { sent: boolean; simulated?: boolean; error?: string };
 
 /** Cita (hora de videollamada) agendada en un trámite; agrupa a los firmantes citados a la misma hora. */
@@ -155,6 +174,9 @@ export interface TramitesRepository {
   deleteDocument(doc: TramiteDocument): Promise<void>;
 
   listEvents(tramiteId: string): Promise<TramiteEvent[]>;
+  /** Cotizaciones del trámite, de la más reciente a la más antigua. */
+  listQuotes(tramiteId: string): Promise<TramiteQuote[]>;
+  createQuote(tramiteId: string, input: NewTramiteQuote): Promise<TramiteQuote>;
   /** Citas agendadas desde la fecha indicada (ISO), ordenadas por hora. */
   listMeetings(fromIso: string): Promise<Meeting[]>;
   /** Busca un trámite por su código GS exacto. */
