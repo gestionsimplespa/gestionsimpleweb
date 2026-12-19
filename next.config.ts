@@ -28,6 +28,8 @@ const nextConfig: NextConfig = {
     return [
       { source: "/servicios", destination: "/#servicios", permanent: false },
       { source: "/contacto", destination: "/#contacto", permanent: false },
+      // Módulo retirado del portal.
+      { source: "/finiquitos", destination: "/dashboard", permanent: false },
       {
         source: "/como-funciona",
         destination: "/#servicios",

@@ -35,16 +35,16 @@ function GlobalSearch({ className }: { className?: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         const v = q.trim();
-        router.push(v ? `/finiquitos?q=${encodeURIComponent(v)}` : "/finiquitos");
+        router.push(v ? `/tramites?q=${encodeURIComponent(v)}` : "/tramites");
       }}
     >
       <label className="relative block">
-        <span className="sr-only">Buscar finiquitos por trabajador o RUT</span>
+        <span className="sr-only">Buscar trámites por código, cliente o RUT</span>
         <Search className="pointer-events-none absolute top-1/2 left-4 size-[18px] -translate-y-1/2 text-[#4b382b]" />
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar trabajador o RUT"
+          placeholder="Buscar trámite, cliente o RUT"
           className="h-11 w-full rounded-full border border-input bg-white/90 pr-4 pl-11 text-sm shadow-[inset_0_1px_2px_rgb(75_56_43/0.05)] outline-none placeholder:text-[#4b382b]/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         />
       </label>
@@ -103,7 +103,7 @@ function NotificationsBell() {
           {error && <p className="px-3 py-6 text-center text-sm text-muted-foreground">No fue posible cargar la actividad.</p>}
           {!error && items.length === 0 && (
             <p className="px-3 py-6 text-center text-sm text-muted-foreground">
-              Aún no hay actividad. Registre un finiquito o importe un Excel para comenzar.
+              Aún no hay actividad.
             </p>
           )}
           {items.map((a) => {
@@ -112,7 +112,9 @@ function NotificationsBell() {
               <DropdownMenuItem
                 key={a.id}
                 className="items-start gap-3 px-3 py-2.5"
-                onClick={() => router.push(a.entity === "finiquito" ? "/finiquitos" : "/firmas")}
+                onClick={() =>
+                  router.push(a.entity === "tramite" && a.entity_id ? `/tramites/${a.entity_id}` : a.entity === "registro_firmas" ? "/firmas" : "/actividad")
+                }
               >
                 <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
                   <Icon className="size-4" />

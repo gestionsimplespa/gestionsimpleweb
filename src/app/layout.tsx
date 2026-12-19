@@ -17,7 +17,7 @@ const cormorant = Cormorant_Garamond({
 
 export const metadata: Metadata = {
   title: { default: "GESIMPLE", template: "%s · GESIMPLE" },
-  description: "Gestión documental de finiquitos y registro de firmas.",
+  description: "Gestión de trámites notariales y registro de firmas.",
   robots: { index: false, follow: false },
 };
 

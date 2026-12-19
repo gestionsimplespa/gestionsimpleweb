@@ -43,8 +43,9 @@ export function TramitesView() {
   const router = useRouter();
   const params = useSearchParams();
 
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState<TramiteQuery["status"]>("activos");
+  // Búsqueda desde el buscador del encabezado (?q=): se busca en todos los estados.
+  const [q, setQ] = useState(() => params.get("q") ?? "");
+  const [status, setStatus] = useState<TramiteQuery["status"]>(() => (params.get("q") ? "todos" : "activos"));
   const [sort, setSort] = useState<"desc" | "asc">("desc");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -58,6 +59,14 @@ export function TramitesView() {
       router.replace("/tramites", { scroll: false });
     }
   }, [params, router]);
+
+  // Nueva búsqueda desde el encabezado estando ya en esta pantalla.
+  const qUrl = params.get("q");
+  useEffect(() => {
+    if (qUrl === null) return;
+    setQ(qUrl);
+    setStatus("todos");
+  }, [qUrl]);
 
   const dq = useDebounced(q);
 
