@@ -299,6 +299,21 @@ export class SupabaseRepository implements DataRepository {
     return (data ?? []).map((r) => ({ ...r, id: String(r.id), user_name: r.user_name ?? "", description: r.description ?? "" }));
   }
 
+  async listActivityPage(page: number, pageSize: number) {
+    const from = (page - 1) * pageSize;
+    const { data, error, count } = await this.sb
+      .from("audit_logs")
+      .select("id, action, entity, entity_id, description, user_name, created_at", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) fail("No fue posible cargar la actividad", error);
+    return {
+      items: (data ?? []).map((r) => ({ ...r, id: String(r.id), user_name: r.user_name ?? "", description: r.description ?? "" })),
+      total: count ?? 0,
+    };
+  }
+
   async logEvent(action: "visualizar" | "descargar", entity: string, entityId: string, description: string) {
     const { error } = await this.sb.rpc("log_event", {
       p_action: action,

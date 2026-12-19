@@ -2,18 +2,28 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Activity, ChevronRight, Loader2 } from "lucide-react";
+import { Activity, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { EmptyState, LoadingRow, errorMessage } from "@/components/common";
+import {
+  EmptyState,
+  LoadingRow,
+  Pagination,
+  errorMessage,
+} from "@/components/common";
 import { useApp } from "@/components/providers/app-provider";
 import { describeActivity } from "@/lib/activity";
 import type { ActivityItem } from "@/lib/data/types";
 
-const POR_PAGINA = 50;
-
-const fechaLarga = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const hora = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit" });
+const fechaLarga = new Intl.DateTimeFormat("es-CL", {
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+const hora = new Intl.DateTimeFormat("es-CL", {
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 /** Clave del día en hora local (para agrupar). */
 function dia(iso: string) {
@@ -41,8 +51,10 @@ function enlace(a: ActivityItem): string | null {
 
 export function ActividadView() {
   const { repo, dataVersion } = useApp();
-  const [limite, setLimite] = useState(POR_PAGINA);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(25);
   const [items, setItems] = useState<ActivityItem[] | null>(null);
+  const [total, setTotal] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [fallo, setFallo] = useState(false);
 
@@ -50,10 +62,11 @@ export function ActividadView() {
     let activo = true;
     setCargando(true);
     repo
-      .listActivity(limite)
+      .listActivityPage(pagina, porPagina)
       .then((r) => {
         if (!activo) return;
-        setItems(r);
+        setItems(r.items);
+        setTotal(r.total);
         setFallo(false);
       })
       .catch((e) => {
@@ -65,7 +78,7 @@ export function ActividadView() {
     return () => {
       activo = false;
     };
-  }, [repo, dataVersion, limite]);
+  }, [repo, dataVersion, pagina, porPagina]);
 
   const grupos = useMemo(() => {
     const out: { clave: string; titulo: string; items: ActivityItem[] }[] = [];
@@ -78,73 +91,101 @@ export function ActividadView() {
     return out;
   }, [items]);
 
-  const hayMas = !!items && items.length >= limite;
-
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">
-        Registro de las operaciones realizadas en el sistema, de la más reciente a la más antigua. No se puede modificar.
+        Registro de las operaciones realizadas en el sistema, de la más reciente
+        a la más antigua. No se puede modificar.
       </p>
 
       <section className="gs-card overflow-hidden">
         {fallo && !items ? (
-          <p className="px-5 py-6 text-sm text-destructive">No fue posible cargar la actividad.</p>
+          <p className="px-5 py-6 text-sm text-destructive">
+            No fue posible cargar la actividad.
+          </p>
         ) : !items ? (
           <LoadingRow />
         ) : items.length === 0 ? (
-          <EmptyState icon={Activity} title="Sin actividad" description="Aquí verá las operaciones realizadas en el sistema y su fecha." />
+          <EmptyState
+            icon={Activity}
+            title="Sin actividad"
+            description="Aquí verá las operaciones realizadas en el sistema y su fecha."
+          />
         ) : (
-          grupos.map((g) => (
-            <div key={g.clave}>
-              <h3 className="border-b bg-[#f4efe9]/95 px-5 py-2 text-xs font-semibold tracking-wide text-[#5b4637] uppercase backdrop-blur">
-                {g.titulo}
-              </h3>
-              <ul className="divide-y">
-                {g.items.map((a) => {
-                  const { label, icon: Icon } = describeActivity(a);
-                  const href = enlace(a);
-                  const contenido = (
-                    <>
-                      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
-                        <Icon className="size-4" />
-                      </span>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">{label}</p>
-                        <p className="text-sm break-words text-muted-foreground">{a.description}</p>
-                      </div>
-                      <div className="shrink-0 text-right text-xs text-muted-foreground">
-                        <time dateTime={a.created_at}>{hora.format(new Date(a.created_at))}</time>
-                        {a.user_name && <p>{a.user_name}</p>}
-                      </div>
-                      {href && <ChevronRight className="mt-1.5 size-4 shrink-0 text-muted-foreground/70" />}
-                    </>
-                  );
-                  return (
-                    <li key={a.id}>
-                      {href ? (
-                        <Link href={href} className="flex items-start gap-3 px-5 py-3 transition-colors hover:bg-accent/50">
-                          {contenido}
-                        </Link>
-                      ) : (
-                        <div className="flex items-start gap-3 px-5 py-3">{contenido}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))
+          <div
+            className={cargando ? "opacity-60 transition-opacity" : undefined}
+          >
+            {grupos.map((g) => (
+              <div key={g.clave}>
+                <h3 className="border-b bg-[#f4efe9]/95 px-5 py-2 text-xs font-semibold tracking-wide text-[#5b4637] uppercase backdrop-blur">
+                  {g.titulo}
+                </h3>
+                <ul className="divide-y">
+                  {g.items.map((a) => {
+                    const { label, icon: Icon } = describeActivity(a);
+                    const href = enlace(a);
+                    const contenido = (
+                      <>
+                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-secondary text-primary">
+                          <Icon className="size-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium">{label}</p>
+                          <p className="text-sm break-words text-muted-foreground">
+                            {a.description}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right text-xs text-muted-foreground">
+                          <time dateTime={a.created_at}>
+                            {hora.format(new Date(a.created_at))}
+                          </time>
+                          {a.user_name && <p>{a.user_name}</p>}
+                        </div>
+                        {href && (
+                          <ChevronRight className="mt-1.5 size-4 shrink-0 text-muted-foreground/70" />
+                        )}
+                      </>
+                    );
+                    return (
+                      <li key={a.id}>
+                        {href ? (
+                          <Link
+                            href={href}
+                            className="flex items-start gap-3 px-5 py-3 transition-colors hover:bg-accent/50"
+                          >
+                            {contenido}
+                          </Link>
+                        ) : (
+                          <div className="flex items-start gap-3 px-5 py-3">
+                            {contenido}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+        {total > 0 && (
+          <div className="border-t">
+            <Pagination
+              page={pagina}
+              pageSize={porPagina}
+              total={total}
+              onPage={(p) => {
+                setPagina(p);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              onPageSize={(n) => {
+                setPorPagina(n);
+                setPagina(1);
+              }}
+            />
+          </div>
         )}
       </section>
-
-      {hayMas && (
-        <div className="flex justify-center">
-          <Button variant="outline" disabled={cargando} onClick={() => setLimite((l) => l + POR_PAGINA)}>
-            {cargando && <Loader2 className="size-4 animate-spin" />}
-            Ver más antiguos
-          </Button>
-        </div>
-      )}
     </div>
   );
 }

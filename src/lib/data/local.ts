@@ -277,6 +277,21 @@ export class LocalRepository implements DataRepository {
     return out;
   }
 
+  async listActivityPage(page: number, pageSize: number) {
+    const d = await db();
+    const store = d.transaction("audit").store;
+    const total = await store.count();
+    const items: ActivityItem[] = [];
+    let cursor = await store.index("by_created").openCursor(null, "prev");
+    const skip = (page - 1) * pageSize;
+    if (cursor && skip > 0) cursor = await cursor.advance(skip);
+    while (cursor && items.length < pageSize) {
+      items.push({ ...cursor.value, id: String(cursor.value.id) });
+      cursor = await cursor.continue();
+    }
+    return { items, total };
+  }
+
   async logEvent(action: "visualizar" | "descargar", entity: string, entityId: string, description: string) {
     await this.audit(action, entity, entityId, description);
   }

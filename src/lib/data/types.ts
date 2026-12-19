@@ -157,5 +157,7 @@ export interface DataRepository {
   finishSourceSync(sourceId: string, result: { importId?: string | null; error?: string | null; restoreHash?: string | null }): Promise<void>;
 
   listActivity(limit: number): Promise<ActivityItem[]>;
+  /** Página de la actividad (de la más reciente a la más antigua) y el total de registros. */
+  listActivityPage(page: number, pageSize: number): Promise<{ items: ActivityItem[]; total: number }>;
   logEvent(action: "visualizar" | "descargar", entity: string, entityId: string, description: string): Promise<void>;
 }
