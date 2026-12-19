@@ -10,7 +10,7 @@ import { formatCLP } from "@/lib/format";
 import { groupMeetings } from "./meetings";
 import { estado, signersLocked, statusLabel, validateTransition } from "./estados";
 import type {
-  EmailResult, NewTramiteDocument, NewTramiteQuote, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent,
+  EmailResult, NewTramiteDocument, NewTramiteQuote, QuoteAttachment, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent,
   TramiteInput, TramiteQuery, TramiteQuote, TramitesRepository, TramiteSigner,
 } from "./types";
 
@@ -330,12 +330,12 @@ export class LocalTramites implements TramitesRepository {
       .map((e) => ({ ...e, id: String(e.id) }));
   }
 
-  async notifyClient(t: Tramite, _message: string): Promise<EmailResult> {
+  async notifyClient(t: Tramite, _message: string, quote?: QuoteAttachment): Promise<EmailResult> {
     void _message;
     // En modo local no hay servidor de correo: se registra como simulación.
     await this.log({
       tramite_id: t.id, kind: "correo", from_status: null, to_status: t.status,
-      note: `Correo simulado (modo local) a ${t.client_email}: ${statusLabel(t) || estado(t.status).label}`,
+      note: `Correo simulado (modo local) a ${t.client_email}: ${statusLabel(t) || estado(t.status).label}${quote ? ` · con la cotización N.º ${quote.quote.number} adjunta` : ""}`,
       details: { para: t.client_email, enviado: false, simulado: true },
     });
     return { sent: false, simulated: true };

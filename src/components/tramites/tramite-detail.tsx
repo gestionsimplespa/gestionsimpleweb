@@ -202,7 +202,7 @@ export function TramiteDetail({ id }: { id: string }) {
               <Row label="Registrado por" value={`${t.created_by_name} · ${formatDateTime(t.created_at)}`} />
             </dl>
           </section>
-          <CotizacionCard tramite={t} quotes={quotes} onChanged={changed} />
+          <CotizacionCard tramite={t} signers={signers} quotes={quotes} onChanged={changed} />
           <SignersCard tramite={t} signers={signers} onChanged={changed} />
           <DocumentsCard tramite={t} documents={docs} onChanged={changed} />
           <HistoryCard tramiteId={t.id} events={events} onChanged={load} />
@@ -212,7 +212,7 @@ export function TramiteDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      <StatusDialog open={statusOpen} onOpenChange={setStatusOpen} tramite={t} signers={signers} onChanged={() => changed()} />
+      <StatusDialog open={statusOpen} onOpenChange={setStatusOpen} tramite={t} signers={signers} quote={quotes[0] ?? null} onChanged={() => changed()} />
       <TramiteFormDialog open={editOpen} onOpenChange={setEditOpen} editing={t} onSaved={() => changed()} />
       <span className="sr-only" aria-live="polite">Estado actual: {statusLabel(t)}</span>
     </div>

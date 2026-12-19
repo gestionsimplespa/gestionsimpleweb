@@ -6,13 +6,19 @@ function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+/** Datos de la cotización adjunta que se muestran en el correo. */
+export type QuoteSummary = { number: string; total: string; validUntil: string };
+
 export function buildStatusEmail(
   t: Pick<Tramite, "code" | "client_name" | "status" | "hold_kind" | "document_type">,
   message: string,
+  quote?: QuoteSummary,
 ) {
   const label = statusLabel(t);
   const text = clientStatusText(t);
-  const subject = `GESIMPLE · Trámite ${t.code}: ${label}`;
+  const subject = quote
+    ? `GESIMPLE · Cotización ${quote.number} · Trámite ${t.code}`
+    : `GESIMPLE · Trámite ${t.code}: ${label}`;
   const msg = message.trim();
   const step = t.status <= 17 ? `Etapa ${t.status} de 17` : "";
 
@@ -23,6 +29,9 @@ export function buildStatusEmail(
     "",
     `Estado actual: ${label}${step ? ` · ${step}` : ""}`,
     text,
+    ...(quote
+      ? ["", `Adjuntamos la cotización N.º ${quote.number} en PDF.`, `Total: ${quote.total} · Válida hasta el ${quote.validUntil}.`]
+      : []),
     ...(msg ? ["", msg] : []),
     "",
     "Si tiene dudas, responda este correo indicando su código de seguimiento.",
@@ -54,6 +63,12 @@ export function buildStatusEmail(
     <div style="font-size:17px;font-weight:bold;color:#3b2a1f;margin-top:2px">${esc(label)}</div>
   </td></tr></table>
   <p style="margin:18px 0 0;font-size:15px;line-height:1.5">${esc(text)}</p>
+  ${quote ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;border:1px solid #ddd5cc;border-radius:10px">
+  <tr><td style="padding:14px 18px">
+    <div style="font-size:12px;color:#6f6259;text-transform:uppercase;letter-spacing:1px">Cotización N.º ${esc(quote.number)} · adjunta en PDF</div>
+    <div style="font-size:22px;font-weight:bold;color:#3b2a1f;margin:4px 0 2px">${esc(quote.total)}</div>
+    <div style="font-size:13px;color:#6f6259">Válida hasta el ${esc(quote.validUntil)}</div>
+  </td></tr></table>` : ""}
   ${msg ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.5;white-space:pre-line">${esc(msg)}</p>` : ""}
   <p style="margin:22px 0 0;font-size:13px;color:#6f6259">Si tiene dudas, responda este correo indicando su código de seguimiento.</p>
 </td></tr>

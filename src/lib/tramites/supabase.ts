@@ -6,7 +6,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanRut, looksLikeRut } from "@/lib/rut";
 import { groupMeetings } from "./meetings";
 import type {
-  EmailResult, NewTramiteDocument, NewTramiteQuote, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent,
+  EmailResult, NewTramiteDocument, NewTramiteQuote, QuoteAttachment, SignerInput, StatusChange, Tramite, TramiteDocument, TramiteEvent,
   TramiteInput, TramiteQuery, TramiteQuote, TramitesRepository, TramiteSigner,
 } from "./types";
 
@@ -257,14 +257,24 @@ export class SupabaseTramites implements TramitesRepository {
     return (data ?? []).map((e) => ({ ...e, id: String(e.id), user_name: e.user_name ?? "" })) as TramiteEvent[];
   }
 
-  async notifyClient(t: Tramite, message: string): Promise<EmailResult> {
+  async notifyClient(t: Tramite, message: string, quote?: QuoteAttachment): Promise<EmailResult> {
     const res = await fetch("/api/tramites/notificar", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tramiteId: t.id, message }),
+      body: JSON.stringify({
+        tramiteId: t.id,
+        message,
+        ...(quote ? { quoteId: quote.quote.id, quotePdf: aBase64(quote.pdf) } : {}),
+      }),
     });
     const body = (await res.json().catch(() => ({}))) as { error?: string };
     if (!res.ok) return { sent: false, error: body.error ?? "No fue posible enviar el correo." };
     return { sent: true };
   }
+}
+
+function aBase64(bytes: Uint8Array): string {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
 }

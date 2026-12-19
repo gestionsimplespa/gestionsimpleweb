@@ -143,6 +143,9 @@ export type NewTramiteQuote = { items: LineaCotizacion[]; valid_days: number; no
 
 export type EmailResult = { sent: boolean; simulated?: boolean; error?: string };
 
+/** Cotización que se adjunta en PDF al correo del cliente. */
+export type QuoteAttachment = { quote: TramiteQuote; pdf: Uint8Array };
+
 /** Cita (hora de videollamada) agendada en un trámite; agrupa a los firmantes citados a la misma hora. */
 export type Meeting = {
   tramite_id: string;
@@ -181,6 +184,6 @@ export interface TramitesRepository {
   listMeetings(fromIso: string): Promise<Meeting[]>;
   /** Busca un trámite por su código GS exacto. */
   findByCode(code: string): Promise<Tramite | null>;
-  /** Envía al cliente un correo con el estado actual del trámite. */
-  notifyClient(t: Tramite, message: string): Promise<EmailResult>;
+  /** Envía al cliente un correo con el estado actual del trámite (opcionalmente con la cotización en PDF). */
+  notifyClient(t: Tramite, message: string, quote?: QuoteAttachment): Promise<EmailResult>;
 }

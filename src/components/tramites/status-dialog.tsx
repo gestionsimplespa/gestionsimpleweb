@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ArrowRight, Info, Loader2, Lock, Mail } from "lucide-react";
+import { AlertTriangle, ArrowRight, Info, Loader2, Lock, Mail, Paperclip } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { errorMessage } from "@/components/common";
 import { estado, HOLD_LABELS, returnOptions, statusLabel, transitions, validateTransition } from "@/lib/tramites/estados";
-import type { HoldKind, Tramite, TramiteSigner } from "@/lib/tramites/types";
+import type { HoldKind, Tramite, TramiteQuote, TramiteSigner } from "@/lib/tramites/types";
+import { cotizacionPdf, numeroCotizacion } from "@/lib/cotizacion/pdf";
+import { formatCLP } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useTramites } from "./use-tramites";
 
@@ -22,11 +24,13 @@ const REMINDERS: Record<number, string> = {
   15: "No modifique el archivo emitido por la notaría ni elimine certificados o sellos de tiempo.",
 };
 
-export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }: {
+export function StatusDialog({ open, onOpenChange, tramite, signers, quote, onChanged }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   tramite: Tramite;
   signers: TramiteSigner[];
+  /** Última cotización del trámite: se adjunta al avisar el paso a "Cotización enviada". */
+  quote?: TramiteQuote | null;
   onChanged: (t: Tramite) => void;
 }) {
   const repo = useTramites();
@@ -37,6 +41,7 @@ export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }
   const [returnStatus, setReturnStatus] = useState<number | null>(null);
   const [notify, setNotify] = useState(false);
   const [message, setMessage] = useState("");
+  const [attachQuote, setAttachQuote] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -52,6 +57,7 @@ export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }
     setReturnStatus(ret[ret.length - 1] ?? null);
     setNotify(tramite.notify_client && canEmail);
     setMessage("");
+    setAttachQuote(true);
     setError(null);
   }, [open, options, tramite, canEmail]);
 
@@ -65,10 +71,12 @@ export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }
     setSaving(true);
     setError(null);
     try {
+      // El PDF se prepara antes de cambiar el estado, para no dejar el cambio a medias si falla.
+      const pdf = withQuote && quote ? await cotizacionPdf(tramite, quote) : null;
       const updated = await repo.changeStatus(tramite, { to, note, holdKind, returnStatus });
       toast.success(`Estado actualizado: ${statusLabel(updated)}`);
       if (notify && canEmail) {
-        const r = await repo.notifyClient(updated, message);
+        const r = await repo.notifyClient(updated, message, pdf && quote ? { quote, pdf } : undefined);
         if (r.sent) toast.success(`Correo enviado a ${updated.client_email}`);
         else if (r.simulated) toast.info("Modo local: el correo se registró como simulación (no se envió).");
         else toast.warning("El estado se actualizó, pero el correo no se envió", { description: r.error });
@@ -83,6 +91,8 @@ export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }
   };
 
   const isHold = to === 18;
+  const offerQuote = to === 6 && !!quote;
+  const withQuote = offerQuote && notify && canEmail && attachQuote;
 
   return (
     <Dialog disablePointerDismissal open={open} onOpenChange={(o) => !saving && onOpenChange(o)}>
@@ -195,6 +205,17 @@ export function StatusDialog({ open, onOpenChange, tramite, signers, onChanged }
                   </span>
                 </span>
               </label>
+              {notify && offerQuote && quote && (
+                <label className="flex items-start gap-2.5 pl-6 text-sm">
+                  <input type="checkbox" className="mt-0.5 size-4 accent-[#7a5743]" checked={attachQuote} onChange={(e) => setAttachQuote(e.target.checked)} />
+                  <span className="inline-flex items-center gap-1.5">
+                    <Paperclip className="size-4" /> Adjuntar la cotización N.º {numeroCotizacion(tramite, quote)} ({formatCLP(quote.total)}) en PDF
+                  </span>
+                </label>
+              )}
+              {notify && offerQuote === false && to === 6 && (
+                <p className="pl-6 text-xs text-muted-foreground">El trámite no tiene cotización generada: el correo irá sin PDF.</p>
+              )}
               {notify && (
                 <textarea
                   className="gs-field h-auto min-h-16 py-2"

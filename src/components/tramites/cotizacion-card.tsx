@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Calculator, Copy, Download, FilePlus2, Loader2, Minus, Paperclip, Plus, Search, X } from "lucide-react";
+import { AlertTriangle, Calculator, Copy, Download, FilePlus2, Loader2, Mail, Minus, Paperclip, Plus, Search, Send, X } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,8 @@ import {
 import { cotizacionPdf, descargarPdf, numeroCotizacion, venceEl } from "@/lib/cotizacion/pdf";
 import { CARGO_REDACCION, TARIFAS } from "@/lib/cotizacion/tarifas";
 import { formatCLP, formatDate, formatDateTime } from "@/lib/format";
-import type { Tramite, TramiteQuote } from "@/lib/tramites/types";
+import { estado, statusLabel, transitions } from "@/lib/tramites/estados";
+import type { Tramite, TramiteQuote, TramiteSigner } from "@/lib/tramites/types";
 import { cn } from "@/lib/utils";
 import { useTramites } from "./use-tramites";
 
@@ -33,6 +34,131 @@ function bloqueado(t: Tramite): string | null {
 async function generarPdf(t: Tramite, q: TramiteQuote) {
   const bytes = await cotizacionPdf(t, q);
   return { bytes, nombre: `Cotizacion-${numeroCotizacion(t, q)}.pdf` };
+}
+
+/** Estado "Cotización enviada" del flujo del trámite. */
+const COTIZACION_ENVIADA = 6;
+
+// ─────────────────────────── Enviar al cliente ───────────────────────────
+
+function EnviarDialog({
+  open, onOpenChange, tramite, signers, quote, onEnviada,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  tramite: Tramite;
+  signers: TramiteSigner[];
+  quote: TramiteQuote;
+  onEnviada: () => void;
+}) {
+  const repo = useTramites();
+  const [mensaje, setMensaje] = useState("");
+  const [cambiar, setCambiar] = useState(true);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Solo se ofrece cambiar el estado cuando el siguiente paso del flujo es "Cotización enviada".
+  const puedeCambiar = useMemo(
+    () => transitions(tramite, signers).some((o) => o.to === COTIZACION_ENVIADA && o.ok),
+    [tramite, signers],
+  );
+
+  useEffect(() => {
+    if (!open) return;
+    setMensaje("");
+    setCambiar(true);
+    setError(null);
+  }, [open]);
+
+  const enviar = async () => {
+    setEnviando(true);
+    setError(null);
+    try {
+      const { bytes } = await generarPdf(tramite, quote);
+      const cambiaEstado = puedeCambiar && cambiar;
+      const actual = cambiaEstado
+        ? await repo.changeStatus(tramite, { to: COTIZACION_ENVIADA, note: `Cotización N.º ${quote.number} enviada al cliente` })
+        : tramite;
+      const r = await repo.notifyClient(actual, mensaje, { quote, pdf: bytes });
+      if (r.sent) toast.success(`Cotización enviada a ${actual.client_email}`);
+      else if (r.simulated) toast.info("Modo local: el correo se registró como simulación (no se envió).");
+      else if (cambiaEstado) {
+        toast.warning(`El estado cambió a “${statusLabel(actual)}”, pero el correo no se envió`, { description: r.error });
+      } else {
+        setError(r.error ?? "No fue posible enviar el correo.");
+        return;
+      }
+      onEnviada();
+      onOpenChange(false);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <Dialog disablePointerDismissal open={open} onOpenChange={(o) => !enviando && onOpenChange(o)}>
+      <DialogContent className="max-h-[94dvh] overflow-y-auto bg-card p-5 sm:max-w-lg sm:p-6">
+        <DialogHeader>
+          <DialogTitle className="font-serif text-[28px] font-semibold text-heading">Enviar cotización</DialogTitle>
+          <DialogDescription>
+            N.º {numeroCotizacion(tramite, quote)} · {formatCLP(quote.total)}
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-4">
+          <p className="flex items-start gap-2 rounded-lg bg-muted p-3 text-sm">
+            <Mail className="mt-0.5 size-4 shrink-0" />
+            <span>
+              Se enviará a <strong>{tramite.client_email}</strong> un correo con el código de seguimiento, el estado del trámite
+              y la cotización adjunta en PDF.
+            </span>
+          </p>
+
+          {puedeCambiar ? (
+            <label className="flex items-start gap-2.5 rounded-xl border border-input bg-white/60 p-3.5 text-sm">
+              <input type="checkbox" className="mt-0.5 size-4 accent-[#7a5743]" checked={cambiar} onChange={(e) => setCambiar(e.target.checked)} />
+              <span>
+                <span className="font-medium">Cambiar el estado a “{COTIZACION_ENVIADA}. {estado(COTIZACION_ENVIADA).label}”</span>
+                <span className="block text-xs text-muted-foreground">Queda registrado en el historial del trámite.</span>
+              </span>
+            </label>
+          ) : tramite.status < COTIZACION_ENVIADA ? (
+            <p className="flex items-start gap-2 rounded-lg bg-banner/70 p-3 text-xs text-secondary-foreground">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+              El trámite está en “{statusLabel(tramite)}”: el estado “Cotización enviada” se puede marcar después de la consulta a la
+              notaría. La cotización se envía igual.
+            </p>
+          ) : null}
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="cot-mensaje">Mensaje para el cliente (opcional)</Label>
+            <textarea
+              id="cot-mensaje"
+              className="gs-field h-auto min-h-20 py-2"
+              maxLength={2000}
+              value={mensaje}
+              onChange={(e) => setMensaje(e.target.value)}
+              placeholder="Ej: Quedamos atentos a su confirmación para comenzar."
+            />
+          </div>
+
+          {error && (
+            <p role="alert" className="flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+              <AlertTriangle className="mt-0.5 size-4 shrink-0" /> {error}
+            </p>
+          )}
+        </div>
+
+        <DialogFooter className="-mx-5 -mb-5 mt-2 bg-[#f4efe9] sm:-mx-6 sm:-mb-6">
+          <Button variant="outline" disabled={enviando} onClick={() => onOpenChange(false)}>Cancelar</Button>
+          <Button disabled={enviando} onClick={enviar}>
+            {enviando ? <Loader2 className="animate-spin" /> : <Send />} Enviar cotización
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }
 
 // ─────────────────────────── Monto editable ───────────────────────────
@@ -393,9 +519,15 @@ function CalculadoraDialog({
 
 // ─────────────────────────── Tarjeta en el detalle del trámite ───────────────────────────
 
-export function CotizacionCard({ tramite, quotes, onChanged }: { tramite: Tramite; quotes: TramiteQuote[]; onChanged: () => void }) {
+export function CotizacionCard({ tramite, signers, quotes, onChanged }: {
+  tramite: Tramite;
+  signers: TramiteSigner[];
+  quotes: TramiteQuote[];
+  onChanged: () => void;
+}) {
   const repo = useTramites();
   const [abierto, setAbierto] = useState(false);
+  const [enviar, setEnviar] = useState(false);
   const [base, setBase] = useState<TramiteQuote | null>(null);
   const [ocupado, setOcupado] = useState<string | null>(null);
   const [ahora] = useState(() => Date.now());
@@ -487,6 +619,11 @@ export function CotizacionCard({ tramite, quotes, onChanged }: { tramite: Tramit
               Notaría {formatCLP(ultima.total_notary)} · GESIMPLE {formatCLP(ultima.total_fees)}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
+              <Button size="sm" disabled={!!ocupado || !!motivo || !tramite.client_email}
+                title={!tramite.client_email ? "El trámite no tiene correo del cliente" : motivo ?? `Enviar a ${tramite.client_email}`}
+                onClick={() => setEnviar(true)}>
+                <Send /> Enviar al cliente
+              </Button>
               <Button variant="outline" size="sm" disabled={!!ocupado} onClick={() => descargar(ultima)}>
                 {ocupado === `pdf-${ultima.id}` ? <Loader2 className="animate-spin" /> : <Download />} Descargar PDF
               </Button>
@@ -499,9 +636,9 @@ export function CotizacionCard({ tramite, quotes, onChanged }: { tramite: Tramit
               </Button>
             </div>
           </div>
-          {tramite.status < 6 && !motivo && (
+          {!tramite.client_email && !motivo && (
             <p className="text-xs text-muted-foreground">
-              Cuando envíe la cotización al cliente, cambie el estado del trámite a “Cotización enviada”.
+              Para enviarla por correo, agregue el correo del cliente en “Antecedentes”.
             </p>
           )}
           {anteriores.length > 0 && (
@@ -527,6 +664,9 @@ export function CotizacionCard({ tramite, quotes, onChanged }: { tramite: Tramit
         </div>
       )}
 
+      {ultima && (
+        <EnviarDialog open={enviar} onOpenChange={setEnviar} tramite={tramite} signers={signers} quote={ultima} onEnviada={onChanged} />
+      )}
       <CalculadoraDialog open={abierto} onOpenChange={setAbierto} tramite={tramite} base={base} onGuardada={() => onChanged()} />
     </section>
   );
