@@ -82,9 +82,49 @@ export function venceEl(q: Pick<TramiteQuote, "created_at" | "valid_days">): Dat
   return d;
 }
 
-export async function cotizacionPdf(t: Tramite, q: TramiteQuote): Promise<Uint8Array> {
+/** Datos del encabezado del PDF. */
+type Encabezado = {
+  /** Texto bajo "COTIZACIÓN" (ej: "N.º GS-2026-0001-C1"). */
+  referencia: string;
+  datos: { etiqueta: string; valor: string }[];
+};
+
+/** Cotización formal de un trámite (numerada). */
+export function cotizacionPdf(t: Tramite, q: TramiteQuote): Promise<Uint8Array> {
+  return generar(
+    {
+      referencia: `N.º ${numeroCotizacion(t, q)}`,
+      datos: [
+        { etiqueta: t.client_type === "empresa" ? "Razón social" : "Cliente", valor: t.client_name },
+        { etiqueta: "Trámite", valor: `${t.code}${t.document_type ? ` · ${t.document_type}` : ""}` },
+        { etiqueta: "RUT", valor: t.client_rut ? formatRut(t.client_rut) : "" },
+        { etiqueta: "Contacto", valor: [t.client_email, t.client_phone].filter(Boolean).join(" · ") },
+      ],
+    },
+    q,
+  );
+}
+
+/** Cotización rápida del dashboard: sin trámite ni número; el cliente es opcional. */
+export function cotizacionRapidaPdf(
+  cliente: string,
+  q: Pick<TramiteQuote, "items" | "total_notary" | "total_fees" | "total" | "valid_days" | "notes" | "created_at">,
+): Promise<Uint8Array> {
+  return generar(
+    {
+      referencia: "Cotización preliminar",
+      datos: cliente.trim() ? [{ etiqueta: "Cliente", valor: cliente.trim() }] : [],
+    },
+    q,
+  );
+}
+
+async function generar(
+  enc: Encabezado,
+  q: Pick<TramiteQuote, "items" | "total_notary" | "total_fees" | "total" | "valid_days" | "notes" | "created_at">,
+): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
-  doc.setTitle(`Cotización ${numeroCotizacion(t, q)}`);
+  doc.setTitle(`Cotización ${enc.referencia.replace(/^N\.º /, "")}`);
   doc.setAuthor("GESIMPLE");
   doc.setCreator("GESIMPLE · gesimple.cl");
   doc.setLanguage("es-CL");
@@ -135,7 +175,7 @@ export async function cotizacionPdf(t: Tramite, q: TramiteQuote): Promise<Uint8A
   }
   const der = A4[0] - M;
   texto("COTIZACIÓN", der, y - 22, { font: serif, size: 24, color: C.oscuro, alinear: "der" });
-  texto(`N.º ${numeroCotizacion(t, q)}`, der, y - 40, { font: negrita, size: 10, color: C.primario, alinear: "der" });
+  texto(enc.referencia, der, y - 40, { font: negrita, size: 10, color: C.primario, alinear: "der" });
   texto(`Fecha: ${fecha.format(new Date(q.created_at))}`, der, y - 56, { size: 9, color: C.texto, alinear: "der" });
   texto(`Válida hasta: ${fecha.format(venceEl(q))} (${q.valid_days} días)`, der, y - 69, { size: 9, color: C.texto, alinear: "der" });
   y -= logoAlto + 18;
@@ -151,13 +191,14 @@ export async function cotizacionPdf(t: Tramite, q: TramiteQuote): Promise<Uint8A
     return 13 + Math.min(lineas.length, 2) * 12 + 8;
   };
   const wCol = ancho / 2 - 10;
+  // Dos columnas: los datos pares a la izquierda y los impares a la derecha.
   let y1 = y;
   let y2 = y;
-  y1 -= dato(t.client_type === "empresa" ? "Razón social" : "Cliente", t.client_name, M, y1, wCol);
-  y1 -= dato("RUT", t.client_rut ? formatRut(t.client_rut) : "", M, y1, wCol);
-  y2 -= dato("Trámite", `${t.code}${t.document_type ? ` · ${t.document_type}` : ""}`, col2, y2, wCol);
-  y2 -= dato("Contacto", [t.client_email, t.client_phone].filter(Boolean).join(" · "), col2, y2, wCol);
-  y = Math.min(y1, y2) - 6;
+  enc.datos.forEach((d, i) => {
+    if (i % 2 === 0) y1 -= dato(d.etiqueta, d.valor, M, y1, wCol);
+    else y2 -= dato(d.etiqueta, d.valor, col2, y2, wCol);
+  });
+  y = Math.min(y1, y2) - (enc.datos.length ? 6 : 0);
 
   // ── Tabla de trámites ──
   const cols = [
