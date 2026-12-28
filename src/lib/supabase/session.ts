@@ -4,7 +4,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from "./config";
 
 // Sitio público (inicio, servicios —destino del código QR—, cómo funciona, contacto y textos legales)
 // y las rutas de inicio de sesión. Todo lo demás exige sesión.
-const PUBLIC_PATHS = ["/", "/servicios", "/como-funciona", "/contacto", "/privacidad", "/terminos", "/login", "/auth"];
+const PUBLIC_PATHS = ["/", "/servicios", "/como-funciona", "/contacto", "/privacidad", "/terminos", "/aceptar", "/login", "/auth"];
 
 /**
  * Refresca la sesión de Supabase (cookies) en cada petición y protege las rutas privadas.

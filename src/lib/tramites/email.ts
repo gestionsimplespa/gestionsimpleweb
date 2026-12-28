@@ -7,7 +7,8 @@ function esc(s: string): string {
 }
 
 /** Datos de la cotización adjunta que se muestran en el correo. */
-export type QuoteSummary = { number: string; total: string; validUntil: string };
+/** acceptUrl: enlace para que el cliente revise y acepte la cotización y las condiciones (si aún no la acepta). */
+export type QuoteSummary = { number: string; total: string; validUntil: string; acceptUrl?: string };
 
 export function buildStatusEmail(
   t: Pick<Tramite, "code" | "client_name" | "status" | "hold_kind" | "document_type">,
@@ -30,7 +31,14 @@ export function buildStatusEmail(
     `Estado actual: ${label}${step ? ` · ${step}` : ""}`,
     text,
     ...(quote
-      ? ["", `Adjuntamos la cotización N.º ${quote.number} en PDF.`, `Total: ${quote.total} · Válida hasta el ${quote.validUntil}.`]
+      ? [
+          "",
+          `Adjuntamos la cotización N.º ${quote.number} en PDF.`,
+          `Total: ${quote.total} · Válida hasta el ${quote.validUntil}.`,
+          ...(quote.acceptUrl
+            ? ["", "Para continuar, revise y acepte la cotización y nuestras condiciones aquí:", quote.acceptUrl]
+            : []),
+        ]
       : []),
     ...(msg ? ["", msg] : []),
     "",
@@ -68,6 +76,8 @@ export function buildStatusEmail(
     <div style="font-size:12px;color:#6f6259;text-transform:uppercase;letter-spacing:1px">Cotización N.º ${esc(quote.number)} · adjunta en PDF</div>
     <div style="font-size:22px;font-weight:bold;color:#3b2a1f;margin:4px 0 2px">${esc(quote.total)}</div>
     <div style="font-size:13px;color:#6f6259">Válida hasta el ${esc(quote.validUntil)}</div>
+    ${quote.acceptUrl ? `<p style="margin:14px 0 10px;font-size:14px;line-height:1.5">Para continuar con su trámite, revise y acepte la cotización, los Términos y condiciones y el tratamiento de sus datos:</p>
+    <a href="${esc(quote.acceptUrl)}" style="display:inline-block;background:#7b5d49;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:8px">Revisar y aceptar</a>` : ""}
   </td></tr></table>` : ""}
   ${msg ? `<p style="margin:14px 0 0;font-size:15px;line-height:1.5;white-space:pre-line">${esc(msg)}</p>` : ""}
   <p style="margin:22px 0 0;font-size:13px;color:#6f6259">Si tiene dudas, responda este correo indicando su código de seguimiento.</p>

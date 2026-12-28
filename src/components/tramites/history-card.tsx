@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, Calculator, FilePlus2, FileText, Loader2, Mail, MessageSquarePlus, Pencil, StickyNote, Users } from "lucide-react";
+import { ArrowRight, BadgeCheck, Calculator, FilePlus2, FileText, Loader2, Mail, MessageSquarePlus, Pencil, StickyNote, Users } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/components/common";
@@ -20,6 +20,7 @@ const ICONS = {
   correo: Mail,
   nota: StickyNote,
   cotizacion: Calculator,
+  aceptacion: BadgeCheck,
 } as const;
 
 function title(e: TramiteEvent): string {
@@ -46,6 +47,11 @@ function title(e: TramiteEvent): string {
 
 function detail(e: TramiteEvent): string | null {
   if (e.kind === "estado" || e.kind === "nota") return e.note;
+  if (e.kind === "aceptacion") {
+    const d = e.details ?? {};
+    return [d.correo && `Correo: ${d.correo}`, d.terminos && `Términos v. ${d.terminos}`, d.privacidad && `Privacidad v. ${d.privacidad}`, d.ip && `IP ${d.ip}`]
+      .filter(Boolean).join(" · ") || null;
+  }
   if (e.kind === "correo") {
     const to = e.details?.para as string | undefined;
     const err = e.details?.error as string | undefined;

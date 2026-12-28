@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, Calculator, Copy, Download, FilePlus2, Loader2, Mail, Paperclip, Send } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Calculator, Copy, Download, FilePlus2, Link2, Loader2, Mail, Paperclip, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -321,6 +321,16 @@ export function CotizacionCard({ tramite, signers, quotes, onChanged }: {
 
   const vencida = ultima ? venceEl(ultima).getTime() < ahora : false;
 
+  const copiarEnlace = async (q: TramiteQuote) => {
+    const url = `${window.location.origin}/aceptar/${q.accept_token}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Enlace copiado. Péguelo en el mensaje al cliente.");
+    } catch {
+      window.prompt("Copie el enlace de aceptación:", url);
+    }
+  };
+
   return (
     <section className="gs-card p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -344,11 +354,24 @@ export function CotizacionCard({ tramite, signers, quotes, onChanged }: {
               <div>
                 <p className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                   N.º {numeroCotizacion(tramite, ultima)}
-                  {vencida ? <Pill className="bg-destructive/10 text-destructive">Vencida</Pill> : <Pill>Vigente</Pill>}
+                  {ultima.accepted_at ? (
+                    <Pill className="gap-1 bg-emerald-600/10 text-emerald-700"><BadgeCheck className="size-3.5" /> Aceptada por el cliente</Pill>
+                  ) : vencida ? (
+                    <Pill className="bg-destructive/10 text-destructive">Vencida</Pill>
+                  ) : (
+                    <Pill>Vigente</Pill>
+                  )}
                 </p>
                 <p className="text-xs text-muted-foreground">
                   {formatDateTime(ultima.created_at)} · {ultima.created_by_name} · válida hasta {formatDate(venceEl(ultima).toISOString())}
                 </p>
+                {ultima.accepted_at ? (
+                  <p className="mt-1 text-xs text-emerald-700">
+                    Aceptó la cotización, los Términos y condiciones y el tratamiento de datos el {formatDateTime(ultima.accepted_at)}.
+                  </p>
+                ) : ultima.accept_token && !vencida && !motivo ? (
+                  <p className="mt-1 text-xs text-muted-foreground">Pendiente de aceptación del cliente.</p>
+                ) : null}
               </div>
               <p className="font-serif text-[28px] leading-none font-semibold text-heading tabular-nums">{formatCLP(ultima.total)}</p>
             </div>
@@ -380,6 +403,12 @@ export function CotizacionCard({ tramite, signers, quotes, onChanged }: {
                 title="Guarda el PDF en los documentos del trámite">
                 {ocupado === `adj-${ultima.id}` ? <Loader2 className="animate-spin" /> : <Paperclip />} Adjuntar a documentos
               </Button>
+              {ultima.accept_token && !ultima.accepted_at && !vencida && !motivo && (
+                <Button variant="outline" size="sm" onClick={() => copiarEnlace(ultima)}
+                  title="Para enviarlo por WhatsApp: el cliente revisa la cotización y acepta las condiciones">
+                  <Link2 /> Copiar enlace de aceptación
+                </Button>
+              )}
               <Button variant="ghost" size="sm" disabled={!!motivo} onClick={() => nueva(ultima)}>
                 <Copy /> Corregir (nueva versión)
               </Button>

@@ -31,6 +31,8 @@ const TRAMITE_COLS =
 const SIGNER_COLS =
   "id, tramite_id, full_name, rut, email, phone, status, meeting_at, meeting_platform, meeting_link, signed_at, created_at";
 const QUOTE_COLS = "id, tramite_id, number, items, total_notary, total_fees, total, valid_days, notes, created_by_name, created_at";
+/** Columnas de la migración 20261228000000_aceptacion_cotizacion.sql. */
+const QUOTE_ACCEPT_COLS = `${QUOTE_COLS}, accept_token, accepted_at`;
 const DOC_COLS = "id, tramite_id, category, file_name, file_mime, file_size, file_path, note, uploaded_by, uploaded_by_name, created_at";
 
 function fail(context: string, error: { message: string } | null): never {
@@ -217,17 +219,17 @@ export class SupabaseTramites implements TramitesRepository {
   }
 
   async listQuotes(tramiteId: string) {
-    const { data, error } = await this.sb
-      .from("tramite_quotes")
-      .select(QUOTE_COLS)
-      .eq("tramite_id", tramiteId)
-      .order("number", { ascending: false });
+    const consulta = (cols: string) =>
+      this.sb.from("tramite_quotes").select(cols).eq("tramite_id", tramiteId).order("number", { ascending: false });
+    let { data, error } = await consulta(QUOTE_ACCEPT_COLS);
+    // Sin la migración de aceptación aún no existen accept_token ni accepted_at: se cargan sin ellas.
+    if (error && /accept(_token|ed_at)/.test(error.message)) ({ data, error } = await consulta(QUOTE_COLS));
     if (error) {
       // La tabla aún no existe: falta ejecutar la migración de cotizaciones.
       if (/tramite_quotes/.test(error.message) && /(does not exist|schema cache)/i.test(error.message)) return [];
       fail("No fue posible cargar las cotizaciones", error);
     }
-    return (data ?? []).map(toQuote);
+    return ((data ?? []) as unknown as Record<string, unknown>[]).map(toQuote);
   }
 
   async createQuote(tramiteId: string, input: NewTramiteQuote) {

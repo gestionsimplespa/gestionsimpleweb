@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/sitio/legal-page";
+import { PRIVACIDAD } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Política de privacidad" };
 
 export default function Page() {
   return (
     <LegalPage title="Política de privacidad">
-      <p className="updated">Última actualización: 12 de diciembre de 2026</p>
+      <p className="updated">Última actualización: {PRIVACIDAD.fecha}</p>
 
       <div className="summary"><strong>En resumen:</strong> usamos tus datos solo para gestionar tu trámite y mantenerte informado. Los compartimos únicamente con quienes intervienen en él (notaría, mensajería y nuestros proveedores tecnológicos), no los vendemos ni los usamos para publicidad de terceros, y puedes pedirnos en cualquier momento acceder a ellos, corregirlos o eliminarlos.</div>
 

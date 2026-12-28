@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/sitio/legal-page";
+import { TERMINOS } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Términos y condiciones" };
 
 export default function Page() {
   return (
     <LegalPage title="Términos y condiciones">
-      <p className="updated">Última actualización: 12 de diciembre de 2026</p>
+      <p className="updated">Última actualización: {TERMINOS.fecha}</p>
 
       <div className="summary"><strong>En resumen:</strong> GESIMPLE gestiona, redacta y coordina tus trámites notariales para que no tengas que ir en persona. No somos una notaría: la autorización de firmas la realiza siempre el notario. Antes de empezar te informamos el precio, separando nuestros honorarios de los gastos de terceros.</div>
 

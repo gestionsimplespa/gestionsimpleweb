@@ -61,16 +61,25 @@ export async function POST(request: NextRequest) {
   // Los datos que se muestran en el correo salen de la base de datos, no del navegador.
   let quote: (QuoteSummary & { n: number }) | null = null;
   if (quoteId) {
+    // "*": funciona antes y después de la migración de aceptación (accept_token, accepted_at).
     const { data: q } = await supabase
       .from("tramite_quotes")
-      .select("number, total, valid_days, created_at")
+      .select("*")
       .eq("id", quoteId)
       .eq("tramite_id", t.id)
       .maybeSingle();
     if (!q) return fail(404, "Cotización no encontrada.");
     const vence = new Date(q.created_at);
     vence.setDate(vence.getDate() + Number(q.valid_days));
-    quote = { n: Number(q.number), number: `${t.code}-C${q.number}`, total: formatCLP(Number(q.total)), validUntil: fechaLarga.format(vence) };
+    // Enlace de aceptación: solo si la migración está aplicada y el cliente aún no la acepta.
+    const acceptUrl =
+      typeof q.accept_token === "string" && UUID_RE.test(q.accept_token) && !q.accepted_at
+        ? `${request.nextUrl.origin}/aceptar/${q.accept_token}`
+        : undefined;
+    quote = {
+      n: Number(q.number), number: `${t.code}-C${q.number}`, total: formatCLP(Number(q.total)),
+      validUntil: fechaLarga.format(vence), acceptUrl,
+    };
   }
 
   const log = (ok: boolean, err?: string) =>
@@ -115,7 +124,7 @@ export async function POST(request: NextRequest) {
   if (quote) {
     await supabase.rpc("add_tramite_note", {
       p_tramite: t.id,
-      p_note: `Cotización N.º ${quote.n} (${quote.total}) enviada en PDF a ${t.client_email}`,
+      p_note: `Cotización N.º ${quote.n} (${quote.total}) enviada en PDF a ${t.client_email}${quote.acceptUrl ? " con enlace para aceptar" : ""}`,
     });
   }
   return NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });

@@ -1,5 +1,5 @@
 import {
-  ArrowRightLeft, Calculator, ClipboardList, CloudDownload, CloudOff, Download, Eye, FilePlus2, FileSpreadsheet, Pencil, RefreshCw, Trash2, type LucideIcon,
+  ArrowRightLeft, BadgeCheck, Calculator, ClipboardList, CloudDownload, CloudOff, Download, Eye, FilePlus2, FileSpreadsheet, Pencil, RefreshCw, Trash2, type LucideIcon,
 } from "lucide-react";
 import type { ActivityItem } from "@/lib/data/types";
 
@@ -16,6 +16,7 @@ const ACTIONS: Record<string, { label: string; icon: LucideIcon }> = {
   tramite_creado: { label: "Solicitud de trámite recibida", icon: ClipboardList },
   tramite_estado: { label: "Estado de trámite actualizado", icon: ArrowRightLeft },
   cotizacion: { label: "Cotización generada", icon: Calculator },
+  aceptacion: { label: "Cotización aceptada por el cliente", icon: BadgeCheck },
 };
 
 export function describeActivity(a: ActivityItem): { label: string; icon: LucideIcon } {

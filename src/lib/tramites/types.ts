@@ -88,7 +88,7 @@ export type TramiteDocument = {
 export type TramiteEvent = {
   id: string;
   tramite_id: string;
-  kind: "creado" | "estado" | "datos" | "firmante" | "documento" | "correo" | "nota" | "cotizacion";
+  kind: "creado" | "estado" | "datos" | "firmante" | "documento" | "correo" | "nota" | "cotizacion" | "aceptacion";
   from_status: number | null;
   to_status: number | null;
   note: string | null;
@@ -137,6 +137,10 @@ export type TramiteQuote = {
   notes: string;
   created_by_name: string;
   created_at: string;
+  /** Enlace de aceptación del cliente (null si la migración de aceptación aún no está aplicada o en modo local). */
+  accept_token?: string | null;
+  /** Fecha en que el cliente aceptó la cotización, los términos y el tratamiento de datos. */
+  accepted_at?: string | null;
 };
 
 export type NewTramiteQuote = { items: LineaCotizacion[]; valid_days: number; notes: string };
