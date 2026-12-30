@@ -5,7 +5,7 @@ export const CONTACTO = {
   correo: "gestionsimple.spa@gmail.com",
   whatsapp:
     "https://wa.me/56920075810?text=Hola%2C%20quiero%20consultar%20por%20un%20tr%C3%A1mite%20con%20GESIMPLE",
-  cobertura: "Lo Barnechea y Región Metropolitana",
+  cobertura: "Región Metropolitana",
 } as const;
 
 /** Secciones de la página de inicio (sitio de una sola página). */

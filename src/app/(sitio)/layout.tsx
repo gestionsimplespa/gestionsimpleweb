@@ -6,7 +6,7 @@ import "@/components/sitio/sitio.css";
 
 export const metadata: Metadata = {
   description:
-    "GESIMPLE gestiona, redacta y coordina tus trámites notariales para que no tengas que ir a la notaría. Lo Barnechea y Región Metropolitana.",
+    "GESIMPLE gestiona, redacta y coordina tus trámites notariales para que no tengas que ir a la notaría, en la Región Metropolitana.",
   // Las páginas públicas sí deben aparecer en buscadores (el panel interno sigue sin indexar).
   robots: { index: true, follow: true },
 };

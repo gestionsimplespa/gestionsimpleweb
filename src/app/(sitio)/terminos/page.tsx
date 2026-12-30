@@ -25,7 +25,7 @@ export default function Page() {
       <li>Coordinación con notarías colaboradoras y gestión del documento electrónico con firma electrónica avanzada del notario, cuando corresponda.</li>
       <li>Seguimiento del trámite y entrega digital del documento final.</li>
       </ul>
-      <p>La cobertura inicial es Lo Barnechea y la Región Metropolitana.</p>
+      <p>La cobertura inicial es la Región Metropolitana.</p>
 
       <h2>3. Qué no incluye</h2>
       <p>GESIMPLE <strong>no es una notaría, ni un organismo público, ni un estudio jurídico</strong>. Por eso no:</p>
