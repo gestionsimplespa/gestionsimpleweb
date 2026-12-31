@@ -16,6 +16,8 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+  // Dominio para las direcciones absolutas de la imagen para compartir (WhatsApp, redes sociales).
+  metadataBase: new URL("https://www.gesimple.cl"),
   title: { default: "GESIMPLE", template: "%s · GESIMPLE" },
   description: "Gestión de trámites notariales y registro de firmas.",
   robots: { index: false, follow: false },

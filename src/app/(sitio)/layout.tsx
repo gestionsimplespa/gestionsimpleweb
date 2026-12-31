@@ -4,9 +4,21 @@ import { SiteHeader } from "@/components/sitio/site-header";
 import { WhatsAppFloat } from "@/components/sitio/whatsapp-float";
 import "@/components/sitio/sitio.css";
 
+const DESCRIPCION =
+  "GESIMPLE gestiona, redacta y coordina tus trámites notariales para que no tengas que ir a la notaría, en la Región Metropolitana.";
+
 export const metadata: Metadata = {
-  description:
-    "GESIMPLE gestiona, redacta y coordina tus trámites notariales para que no tengas que ir a la notaría, en la Región Metropolitana.",
+  description: DESCRIPCION,
+  // Vista previa al compartir el enlace (WhatsApp, redes sociales).
+  openGraph: {
+    type: "website",
+    locale: "es_CL",
+    siteName: "GESIMPLE",
+    title: "GESIMPLE | Gestionamos. Simplificamos.",
+    description: DESCRIPCION,
+    images: [{ url: "/brand/gesimple-compartir.png", width: 1200, height: 630, alt: "GESIMPLE · Gestionamos. Simplificamos." }],
+  },
+  twitter: { card: "summary_large_image", images: ["/brand/gesimple-compartir.png"] },
   // Las páginas públicas sí deben aparecer en buscadores (el panel interno sigue sin indexar).
   robots: { index: true, follow: true },
 };
